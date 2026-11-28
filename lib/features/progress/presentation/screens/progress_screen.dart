@@ -4,10 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
+import '../../domain/weekly_xp.dart';
 
-/// Sample numbers until the server records real activity.
-const _weekXp = [30.0, 50.0, 40.0, 70.0, 55.0, 90.0, 65.0];
-const _weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+/// Sample numbers until the server records answers by topic.
 const _topics = [
   ('Loops', 92, AppColors.green),
   ('Functions', 78, AppColors.cyan),
@@ -21,7 +20,8 @@ class ProgressScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(playerProfileProvider).value;
-    final todayIndex = DateTime.now().weekday - 1;
+    final bars = weekBars(profile?.dailyXp ?? const {}, DateTime.now());
+    final maxXp = bars.fold<int>(0, (m, b) => b.xp > m ? b.xp : m);
 
     return Scaffold(
       appBar: AppBar(title: const Text('My progress')),
@@ -63,7 +63,7 @@ class ProgressScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'XP this week',
+                    'XP, last 7 days',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 16),
@@ -71,6 +71,7 @@ class ProgressScreen extends ConsumerWidget {
                     height: 150,
                     child: BarChart(
                       BarChartData(
+                        maxY: maxXp == 0 ? 100.0 : maxXp * 1.15,
                         gridData: const FlGridData(show: false),
                         borderData: FlBorderData(show: false),
                         barTouchData: BarTouchData(enabled: false),
@@ -90,7 +91,7 @@ class ProgressScreen extends ConsumerWidget {
                               getTitlesWidget: (value, meta) => Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
-                                  _weekDays[value.toInt()],
+                                  bars[value.toInt()].label,
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: AppColors.textMuted,
@@ -101,14 +102,14 @@ class ProgressScreen extends ConsumerWidget {
                           ),
                         ),
                         barGroups: [
-                          for (var i = 0; i < _weekXp.length; i++)
+                          for (var i = 0; i < bars.length; i++)
                             BarChartGroupData(
                               x: i,
                               barRods: [
                                 BarChartRodData(
-                                  toY: _weekXp[i],
+                                  toY: bars[i].xp.toDouble(),
                                   width: 16,
-                                  color: i == todayIndex
+                                  color: bars[i].isToday
                                       ? AppColors.cyan
                                       : AppColors.primary,
                                   borderRadius: BorderRadius.circular(5),
@@ -167,7 +168,7 @@ class ProgressScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'Chart and topics are sample data for now',
+              'Accuracy by topic is sample data for now',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ),

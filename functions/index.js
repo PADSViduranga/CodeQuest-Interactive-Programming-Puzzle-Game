@@ -8,6 +8,7 @@ const { DAILY_BONUS_XP, dailyBonusStatus } = require('./daily');
 const { newAchievements, bumpStat, maxStat } = require('./achievements');
 const { isMiniGameId } = require('./mini_games');
 const { leaderboardEntry } = require('./leaderboard');
+const { dailyXpUpdate } = require('./daily_xp');
 const { runPython } = require('./judge0');
 
 initializeApp();
@@ -160,6 +161,7 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
           longestStreak: streak.longestStreak,
           lastStreakDay: streak.lastStreakDay,
           recentDays: streak.recentDays,
+          dailyXp: dailyXpUpdate(user, dayKey(new Date()), xpAwarded + ach.bonusXp),
           stats,
           achievements: [...(user.achievements || []), ...ach.unlocked.map((a) => a.id)],
         },
@@ -217,6 +219,7 @@ exports.awardMiniGameXp = onCall(async (request) => {
         longestStreak: streak.longestStreak,
         lastStreakDay: streak.lastStreakDay,
         recentDays: streak.recentDays,
+        dailyXp: dailyXpUpdate(user, dayKey(new Date()), MINI_GAME_XP + ach.bonusXp),
         stats,
         achievements: [...(user.achievements || []), ...ach.unlocked.map((a) => a.id)],
       },
@@ -283,6 +286,7 @@ exports.claimDailyBonus = onCall(async (request) => {
           level,
           badges: [...(user.badges || []), ...earned.map((b) => b.id)],
           lastDailyBonusDay: today,
+          dailyXp: dailyXpUpdate(user, today, DAILY_BONUS_XP + ach.bonusXp),
           stats,
           achievements: [...(user.achievements || []), ...ach.unlocked.map((a) => a.id)],
         },
