@@ -37,6 +37,14 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
 
+    // Admins: a document here marks a player as an admin. A player can only
+    // see their own entry; nobody can write it from the app (the server and
+    // the make_admin script do).
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
     // Public leaderboard: name, avatar, XP and level only. Signed-in players
     // can read it; only the server writes it.
     match /leaderboard/{uid} {
