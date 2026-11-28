@@ -23,10 +23,10 @@ const BADGES = [
     earned: (u) => (u.currentStreak || 0) >= 7,
   },
   {
-    id: 'level_5',
+    id: 'level_3',
     name: 'Rising Coder',
-    description: 'Reach level 5.',
-    earned: (u) => (u.level || 1) >= 5,
+    description: 'Reach level 3.',
+    earned: (u) => (u.level || 1) >= 3,
   },
   {
     id: 'xp_500',

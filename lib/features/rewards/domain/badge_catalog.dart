@@ -31,9 +31,9 @@ const badgeCatalog = [
     Icons.whatshot_rounded,
   ),
   BadgeInfo(
-    'level_5',
+    'level_3',
     'Rising Coder',
-    'Reach level 5.',
+    'Reach level 3.',
     Icons.trending_up_rounded,
   ),
   BadgeInfo(

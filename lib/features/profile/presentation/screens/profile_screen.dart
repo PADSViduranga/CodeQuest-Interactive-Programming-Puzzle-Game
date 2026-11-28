@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../progress/presentation/widgets/level_bar.dart';
 import '../../../rewards/domain/achievement_catalog.dart';
 import '../../../rewards/presentation/widgets/badges_section.dart';
 
@@ -72,6 +73,8 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 20),
+          LevelBar(totalXp: profile?.totalXp ?? 0),
           const SizedBox(height: 20),
           BadgesSection(earned: profile?.badges ?? const []),
           const SizedBox(height: 20),

@@ -35,16 +35,16 @@ test('streak badges unlock at 3 and 7 days', () => {
   );
 });
 
-test('level 5 and 500 XP badges unlock at their thresholds', () => {
+test('level 3 and 500 XP badges unlock at their thresholds', () => {
   const base = { currentStreak: 1, badges: ['first_win'] };
-  assert.deepStrictEqual(ids(newBadges({ ...base, level: 4, totalXp: 499 })), []);
-  assert.deepStrictEqual(ids(newBadges({ ...base, level: 5, totalXp: 499 })), ['level_5']);
-  assert.deepStrictEqual(ids(newBadges({ ...base, level: 4, totalXp: 500 })), ['xp_500']);
+  assert.deepStrictEqual(ids(newBadges({ ...base, level: 2, totalXp: 499 })), []);
+  assert.deepStrictEqual(ids(newBadges({ ...base, level: 3, totalXp: 499 })), ['level_3']);
+  assert.deepStrictEqual(ids(newBadges({ ...base, level: 2, totalXp: 500 })), ['xp_500']);
 });
 
 test('several badges can unlock in one win', () => {
   const got = newBadges({ totalXp: 520, level: 6, currentStreak: 7, badges: [] });
-  assert.deepStrictEqual(ids(got), ['first_win', 'streak_3', 'streak_7', 'level_5', 'xp_500']);
+  assert.deepStrictEqual(ids(got), ['first_win', 'streak_3', 'streak_7', 'level_3', 'xp_500']);
 });
 
 test('results only carry id, name and description', () => {
