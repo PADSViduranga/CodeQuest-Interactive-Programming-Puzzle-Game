@@ -6,6 +6,7 @@ const { dayKey, nextStreak } = require('./streak');
 const { newBadges } = require('./badges');
 const { DAILY_BONUS_XP, dailyBonusStatus } = require('./daily');
 const { newAchievements, bumpStat, maxStat } = require('./achievements');
+const { isMiniGameId } = require('./mini_games');
 const { runPython } = require('./judge0');
 
 initializeApp();
@@ -106,7 +107,7 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
       ? newAchievements({ ...user, stats })
       : { unlocked: [], bonusXp: 0 };
     const newTotalXp = (user.totalXp || 0) + xpAwarded + ach.bonusXp;
-    const newLevel = Math.max(oldLevel, levelForXp(newTotalXp));
+    const newLevel = levelForXp(newTotalXp);
     const streak = xpAwarded > 0 ? nextStreak(user, dayKey(new Date())) : null;
     const earned = streak
       ? newBadges({
@@ -169,7 +170,7 @@ const MINI_GAME_XP = 50;
 exports.awardMiniGameXp = onCall(async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   const gameId = request.data && request.data.gameId;
-  if (typeof gameId !== 'string' || !/^[a-z0-9_]{1,40}$/.test(gameId)) {
+  if (!isMiniGameId(gameId)) {
     throw new HttpsError('invalid-argument', 'Bad game id.');
   }
   const db = getFirestore();
@@ -188,7 +189,7 @@ exports.awardMiniGameXp = onCall(async (request) => {
     const stats = bumpStat(user.stats, 'miniGamesWon');
     const ach = newAchievements({ ...user, stats });
     const totalXp = oldXp + MINI_GAME_XP + ach.bonusXp;
-    const level = Math.max(oldLevel, levelForXp(totalXp));
+    const level = levelForXp(totalXp);
     tx.set(playRef, { gameId, xpAwarded: MINI_GAME_XP, createdAt: FieldValue.serverTimestamp() });
     const streak = nextStreak(user, dayKey(new Date()));
     const earned = newBadges({
@@ -263,7 +264,7 @@ exports.claimDailyBonus = onCall(async (request) => {
       const stats = bumpStat(user.stats, 'bonusesClaimed');
       const ach = newAchievements({ ...user, stats });
       const totalXp = oldXp + DAILY_BONUS_XP + ach.bonusXp;
-      const level = Math.max(oldLevel, levelForXp(totalXp));
+      const level = levelForXp(totalXp);
       const earned = newBadges({ ...user, totalXp, level });
       tx.set(
         userRef,

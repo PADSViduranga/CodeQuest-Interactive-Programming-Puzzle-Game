@@ -26,11 +26,12 @@ test('combo bonus grows and is capped', () => {
   assert.strictEqual(comboXp(20, 50), 45);
 });
 
-test('level rises every 100 XP', () => {
+test('level follows the doubling thresholds', () => {
   assert.strictEqual(levelForXp(0), 1);
-  assert.strictEqual(levelForXp(99), 1);
-  assert.strictEqual(levelForXp(100), 2);
-  assert.strictEqual(levelForXp(250), 3);
+  assert.strictEqual(levelForXp(1999), 1);
+  assert.strictEqual(levelForXp(2000), 2);
+  assert.strictEqual(levelForXp(4000), 3);
+  assert.strictEqual(levelForXp(8000), 4);
 });
 
 test('typing ignores extra spaces and accepts alternatives', () => {

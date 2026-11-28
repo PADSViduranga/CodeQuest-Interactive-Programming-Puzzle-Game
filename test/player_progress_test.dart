@@ -1,30 +1,32 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:codequest/services/player_progress.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('sync takes level from the server and wraps XP at 100 per level', () {
-    final progress = PlayerProgress.instance;
-
-    progress.sync(250, 3);
-
-    expect(progress.level, 3);
-    expect(progress.xp, 50);
-    expect(progress.levelProgress, 0.5);
+  test('level and bar follow the doubling levels', () {
+    final p = PlayerProgress.instance;
+    p.sync(3000, 1);
+    expect(p.level, 2);
+    expect(p.xp, 1000);
+    expect(p.xpForNext, 2000);
+    expect(p.levelProgress, 0.5);
   });
 
-  test(
-    'a win adds coins and marks the game cleared but leaves XP to the server',
-    () {
-      final progress = PlayerProgress.instance;
-      progress.sync(120, 2);
-      final coinsBefore = progress.coins;
+  test('a new player starts level 1 with an empty bar', () {
+    final p = PlayerProgress.instance;
+    p.sync(0, 1);
+    expect(p.level, 1);
+    expect(p.xp, 0);
+    expect(p.xpForNext, 2000);
+    expect(p.levelProgress, 0);
+  });
 
-      progress.recordWin('test_game', 400);
-
-      expect(progress.coins, coinsBefore + 40);
-      expect(progress.completedGames, contains('test_game'));
-      expect(progress.level, 2);
-      expect(progress.xp, 20);
-    },
-  );
+  test('a win adds coins and leaves XP alone', () {
+    final p = PlayerProgress.instance;
+    p.sync(150, 1);
+    final coins = p.coins;
+    p.recordWin('predict_output', 50);
+    expect(p.coins, coins + 5);
+    expect(p.xp, 150);
+    expect(p.completedGames, contains('predict_output'));
+  });
 }
