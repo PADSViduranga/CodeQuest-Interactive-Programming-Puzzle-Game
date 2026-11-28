@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/game_scene.dart';
 import '../../../../core/widgets/mode_toggle_button.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/guest_timer_provider.dart';
@@ -25,77 +25,81 @@ class HomeScreen extends ConsumerWidget {
     final ss = (left.inSeconds % 60).toString().padLeft(2, '0');
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Hi $name',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
+      body: GameScene(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Hi $name',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: GameColors.ink,
+                            ),
                           ),
-                        ),
-                        Text(
-                          '${_pretty(profile?.selectedLanguage)} · ${_pretty(profile?.selectedLevel)}',
-                          style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
+                          Text(
+                            '${_pretty(profile?.selectedLanguage)} · ${_pretty(profile?.selectedLevel)}',
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                              color: GameColors.ink,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                    const ModeToggleButton(),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      tooltip: 'Mini-games',
+                      onPressed: () => context.push('/minigames'),
+                      icon: const Icon(Icons.sports_esports_rounded),
+                      color: GameColors.ink,
+                    ),
+                    _Chip(
+                      icon: Icons.local_fire_department_rounded,
+                      text: '${profile?.currentStreak ?? 0}',
+                      color: const Color(0xFFE8590C),
+                    ),
+                    const SizedBox(width: 8),
+                    _Chip(
+                      icon: Icons.bolt_rounded,
+                      text: '$xp',
+                      color: GameColors.yellowEdge,
+                    ),
+                  ],
+                ),
+                if (timer.isGuest)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _Chip(
+                      icon: Icons.timer_outlined,
+                      text: 'Guest time left $mm:$ss',
+                      color: const Color(0xFF0B76A8),
                     ),
                   ),
-                  const ModeToggleButton(),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    tooltip: 'Mini-games',
-                    onPressed: () => context.push('/minigames'),
-                    icon: const Icon(Icons.sports_esports_rounded),
-                    color: AppColors.primary,
-                  ),
-                  _Chip(
-                    icon: Icons.local_fire_department_rounded,
-                    text: '${profile?.currentStreak ?? 0}',
-                    color: AppColors.pink,
-                  ),
-                  const SizedBox(width: 8),
-                  _Chip(
-                    icon: Icons.bolt_rounded,
-                    text: '$xp',
-                    color: AppColors.yellow,
-                  ),
-                ],
-              ),
-              if (timer.isGuest)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: _Chip(
-                    icon: Icons.timer_outlined,
-                    text: 'Guest time left $mm:$ss',
-                    color: AppColors.cyan,
+                const SizedBox(height: 16),
+                Text(
+                  sampleWorldTitle.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                    color: GameColors.ink,
                   ),
                 ),
-              const SizedBox(height: 16),
-              Text(
-                sampleWorldTitle.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              Expanded(child: WorldMapView(totalXp: xp)),
-            ],
+                Expanded(child: WorldMapView(totalXp: xp)),
+              ],
+            ),
           ),
         ),
       ),
@@ -120,9 +124,9 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.14),
+      color: Colors.white.withValues(alpha: 0.9),
       borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: color.withValues(alpha: 0.5)),
+      border: Border.all(color: color.withValues(alpha: 0.6), width: 2),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -131,10 +135,10 @@ class _Chip extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: color,
+            fontWeight: FontWeight.w800,
+            color: GameColors.ink,
           ),
         ),
       ],

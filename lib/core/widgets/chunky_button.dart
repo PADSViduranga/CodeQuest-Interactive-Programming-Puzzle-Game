@@ -9,11 +9,19 @@ class ChunkyButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.secondary = false,
+    this.large = false,
+    this.faceColor,
+    this.edgeColor,
+    this.labelColor,
   });
 
   final String label;
   final VoidCallback onPressed;
   final bool secondary;
+  final bool large;
+  final Color? faceColor;
+  final Color? edgeColor;
+  final Color? labelColor;
 
   @override
   State<ChunkyButton> createState() => _ChunkyButtonState();
@@ -24,11 +32,15 @@ class _ChunkyButtonState extends State<ChunkyButton> {
 
   @override
   Widget build(BuildContext context) {
-    final face = widget.secondary ? AppColors.surface : AppColors.primary;
-    final edge = widget.secondary ? AppColors.border : AppColors.primaryDark;
-    final text = widget.secondary
-        ? AppColors.primaryLight
-        : AppColors.onPrimary;
+    final face =
+        widget.faceColor ??
+        (widget.secondary ? AppColors.surface : AppColors.primary);
+    final edge =
+        widget.edgeColor ??
+        (widget.secondary ? AppColors.border : AppColors.primaryDark);
+    final text =
+        widget.labelColor ??
+        (widget.secondary ? AppColors.primaryLight : AppColors.onPrimary);
 
     return Semantics(
       button: true,
@@ -49,7 +61,7 @@ class _ChunkyButtonState extends State<ChunkyButton> {
           ),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 15),
+            padding: EdgeInsets.symmetric(vertical: widget.large ? 22 : 15),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: face,
@@ -62,9 +74,9 @@ class _ChunkyButtonState extends State<ChunkyButton> {
               widget.label,
               style: TextStyle(
                 color: text,
-                fontSize: 14,
+                fontSize: widget.large ? 24 : 14,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 1,
+                letterSpacing: widget.large ? 4 : 1,
               ),
             ),
           ),
