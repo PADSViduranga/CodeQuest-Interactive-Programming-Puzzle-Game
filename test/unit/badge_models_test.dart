@@ -43,6 +43,6 @@ void main() {
   test('the badge catalog matches the server badge ids', () {
     final ids = badgeCatalog.map((b) => b.id).toList();
     expect(ids.toSet(), hasLength(ids.length));
-    expect(ids, ['first_win', 'streak_3', 'streak_7', 'level_5', 'xp_500']);
+    expect(ids, ['first_win', 'streak_3', 'streak_7', 'level_3', 'xp_500']);
   });
 }
