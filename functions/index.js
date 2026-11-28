@@ -7,6 +7,7 @@ const { newBadges } = require('./badges');
 const { DAILY_BONUS_XP, dailyBonusStatus } = require('./daily');
 const { newAchievements, bumpStat, maxStat } = require('./achievements');
 const { isMiniGameId } = require('./mini_games');
+const { leaderboardEntry } = require('./leaderboard');
 const { runPython } = require('./judge0');
 
 initializeApp();
@@ -19,6 +20,13 @@ function requireUid(request) {
   const uid = request.auth && request.auth.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
   return uid;
+}
+
+/** Keeps the public leaderboard copy of a player in step with their XP. */
+function writeLeaderboard(tx, uid, user, totalXp, level) {
+  const entry = leaderboardEntry(user, totalXp, level);
+  if (!entry) return;
+  tx.set(db.doc(`leaderboard/${uid}`), { ...entry, updatedAt: FieldValue.serverTimestamp() });
 }
 
 exports.ping = onCall(() => ({ ok: true }));
@@ -157,6 +165,7 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
         },
         { merge: true },
       );
+      writeLeaderboard(tx, uid, user, newTotalXp, newLevel);
     }
     return result;
   });
@@ -213,6 +222,7 @@ exports.awardMiniGameXp = onCall(async (request) => {
       },
       { merge: true },
     );
+    writeLeaderboard(tx, uid, user, totalXp, level);
     return {
       xpAwarded: MINI_GAME_XP,
       totalXp,
@@ -278,6 +288,7 @@ exports.claimDailyBonus = onCall(async (request) => {
         },
         { merge: true },
       );
+      writeLeaderboard(tx, uid, user, totalXp, level);
       return {
         status: 'claimed',
         xpAwarded: DAILY_BONUS_XP,
