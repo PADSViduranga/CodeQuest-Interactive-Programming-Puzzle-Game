@@ -313,7 +313,7 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
                   ),
                   if (!compact)
                     Text(
-                      '${player.xp} / ${PlayerProgress.xpPerLevel} XP',
+                      '${player.xp} / ${player.xpForNext} XP',
                       style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 11,
@@ -333,7 +333,7 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: Text(
-                    '${player.xp} / ${PlayerProgress.xpPerLevel} XP',
+                    '${player.xp} / ${player.xpForNext} XP',
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 11,

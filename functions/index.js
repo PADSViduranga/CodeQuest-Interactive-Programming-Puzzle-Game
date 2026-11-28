@@ -106,7 +106,7 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
       ? newAchievements({ ...user, stats })
       : { unlocked: [], bonusXp: 0 };
     const newTotalXp = (user.totalXp || 0) + xpAwarded + ach.bonusXp;
-    const newLevel = Math.max(oldLevel, levelForXp(newTotalXp));
+    const newLevel = levelForXp(newTotalXp);
     const streak = xpAwarded > 0 ? nextStreak(user, dayKey(new Date())) : null;
     const earned = streak
       ? newBadges({
@@ -188,7 +188,7 @@ exports.awardMiniGameXp = onCall(async (request) => {
     const stats = bumpStat(user.stats, 'miniGamesWon');
     const ach = newAchievements({ ...user, stats });
     const totalXp = oldXp + MINI_GAME_XP + ach.bonusXp;
-    const level = Math.max(oldLevel, levelForXp(totalXp));
+    const level = levelForXp(totalXp);
     tx.set(playRef, { gameId, xpAwarded: MINI_GAME_XP, createdAt: FieldValue.serverTimestamp() });
     const streak = nextStreak(user, dayKey(new Date()));
     const earned = newBadges({
@@ -263,7 +263,7 @@ exports.claimDailyBonus = onCall(async (request) => {
       const stats = bumpStat(user.stats, 'bonusesClaimed');
       const ach = newAchievements({ ...user, stats });
       const totalXp = oldXp + DAILY_BONUS_XP + ach.bonusXp;
-      const level = Math.max(oldLevel, levelForXp(totalXp));
+      const level = levelForXp(totalXp);
       const earned = newBadges({ ...user, totalXp, level });
       tx.set(
         userRef,

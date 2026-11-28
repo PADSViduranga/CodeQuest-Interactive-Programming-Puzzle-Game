@@ -56,10 +56,8 @@ function comboXp(base, combo) {
   return base + Math.min(Math.max(combo - 1, 0), 5) * 5;
 }
 
-/** Level 1 at 0 XP, then one level for every 100 XP. */
-function levelForXp(totalXp) {
-  return Math.floor(totalXp / 100) + 1;
-}
+// Level thresholds live in levels.js (2,000 XP for level 2, then doubling).
+const { levelForXp } = require('./levels');
 
 /** Types that are graded by running the player's code. */
 function isCodeType(type) {
