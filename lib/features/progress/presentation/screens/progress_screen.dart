@@ -4,14 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
+import '../../domain/type_accuracy.dart';
 import '../../domain/weekly_xp.dart';
 
-/// Sample numbers until the server records answers by topic.
-const _topics = [
-  ('Loops', 92, AppColors.green),
-  ('Functions', 78, AppColors.cyan),
-  ('Recursion', 54, AppColors.yellow),
-  ('Big O', 41, AppColors.pink),
+final _accuracyColors = [
+  AppColors.green,
+  AppColors.cyan,
+  AppColors.yellow,
+  AppColors.pink,
 ];
 
 class ProgressScreen extends ConsumerWidget {
@@ -22,6 +22,7 @@ class ProgressScreen extends ConsumerWidget {
     final profile = ref.watch(playerProfileProvider).value;
     final bars = weekBars(profile?.dailyXp ?? const {}, DateTime.now());
     final maxXp = bars.fold<int>(0, (m, b) => b.xp > m ? b.xp : m);
+    final topics = typeAccuracy(profile?.stats ?? const {});
 
     return Scaffold(
       appBar: AppBar(title: const Text('My progress')),
@@ -132,17 +133,27 @@ class ProgressScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Accuracy by topic',
+                    'Accuracy by puzzle type',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  for (final (name, pct, color) in _topics) ...[
+                  if (topics.isEmpty) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      'Solve a few puzzles to see your accuracy here.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                  for (final (i, t) in topics.indexed) ...[
                     const SizedBox(height: 14),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(name, style: const TextStyle(fontSize: 13)),
+                        Text(t.label, style: const TextStyle(fontSize: 13)),
                         Text(
-                          '$pct%',
+                          '${t.percent}%',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
@@ -154,9 +165,9 @@ class ProgressScreen extends ConsumerWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(99),
                       child: LinearProgressIndicator(
-                        value: pct / 100,
+                        value: t.percent / 100,
                         minHeight: 7,
-                        color: color,
+                        color: _accuracyColors[i % _accuracyColors.length],
                         backgroundColor: AppColors.border,
                       ),
                     ),
@@ -168,7 +179,7 @@ class ProgressScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'Accuracy by topic is sample data for now',
+              'Accuracy counts puzzles only, not mini-games',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ),

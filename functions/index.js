@@ -9,6 +9,7 @@ const { newAchievements, bumpStat, maxStat } = require('./achievements');
 const { isMiniGameId } = require('./mini_games');
 const { leaderboardEntry } = require('./leaderboard');
 const { dailyXpUpdate } = require('./daily_xp');
+const { recordAttempt } = require('./accuracy');
 const { runPython } = require('./judge0');
 
 initializeApp();
@@ -109,9 +110,10 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
 
     const user = userSnap.exists ? userSnap.data() : {};
     const oldLevel = user.level || 1;
-    const stats = correct
+    const solved = correct
       ? maxStat(bumpStat(user.stats, 'puzzlesSolved'), 'bestCombo', combo)
       : user.stats || {};
+    const stats = recordAttempt(solved, secret.type, correct);
     const ach = correct
       ? newAchievements({ ...user, stats })
       : { unlocked: [], bonusXp: 0 };
@@ -168,6 +170,8 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
         { merge: true },
       );
       writeLeaderboard(tx, uid, user, newTotalXp, newLevel);
+    } else if (userSnap.exists) {
+      tx.set(userRef, { stats }, { merge: true });
     }
     return result;
   });
