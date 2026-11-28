@@ -2,103 +2,132 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../profile/presentation/providers/profile_provider.dart';
+import '../../domain/leaderboard_entry.dart';
+import '../providers/leaderboard_provider.dart';
 
-class _Entry {
-  const _Entry(this.name, this.xp, this.color, {this.isYou = false});
-
-  final String name;
-  final int xp;
-  final Color color;
-  final bool isYou;
-}
-
-/// Sample players until the real weekly leaderboard comes from Firestore.
-final _samplePlayers = [
-  _Entry('Mia', 2340, AppColors.yellow),
-  _Entry('Ravi', 2010, AppColors.cyan),
-  _Entry('Kai', 1880, AppColors.pink),
-  _Entry('Noor', 1720, AppColors.green),
-  _Entry('Leo', 1512, AppColors.primaryLight),
-  _Entry('Ana', 1430, AppColors.cyan),
-];
-
-class LeaderboardScreen extends ConsumerStatefulWidget {
+class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
 
   @override
-  ConsumerState<LeaderboardScreen> createState() => _LeaderboardScreenState();
-}
-
-class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
-  int _tab = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final profile = ref.watch(playerProfileProvider).value;
-    final entries = [
-      ..._samplePlayers,
-      _Entry(
-        profile?.displayName ?? 'You',
-        profile?.totalXp ?? 0,
-        AppColors.primary,
-        isYou: true,
-      ),
-    ]..sort((a, b) => b.xp.compareTo(a.xp));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final board = ref.watch(leaderboardProvider);
+    final myUid = ref.watch(currentUidProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Leaderboard')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        children: [
-          Row(
-            children: [
-              for (final (i, label) in const [
-                'WEEKLY',
-                'FRIENDS',
-                'ALL TIME',
-              ].indexed)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(label),
-                    selected: _tab == i,
-                    onSelected: (_) => setState(() => _tab = i),
-                    selectedColor: AppColors.primary,
-                    labelStyle: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _tab == i ? Colors.white : AppColors.textSecondary,
-                    ),
-                    side: BorderSide(color: AppColors.border),
-                    showCheckmark: false,
-                  ),
-                ),
-            ],
+      body: board.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => const _Message(
+          'Could not load the leaderboard. Check your connection and try again.',
+        ),
+        data: (entries) => _Board(entries: entries, myUid: myUid),
+      ),
+    );
+  }
+}
+
+Color _colorFor(int index) => [
+  AppColors.yellow,
+  AppColors.cyan,
+  AppColors.pink,
+  AppColors.green,
+  AppColors.primaryLight,
+][index % 5];
+
+class _Board extends StatelessWidget {
+  const _Board({required this.entries, required this.myUid});
+
+  final List<LeaderboardEntry> entries;
+  final String? myUid;
+
+  @override
+  Widget build(BuildContext context) {
+    if (entries.isEmpty) {
+      return const _Message(
+        'No players yet. Win a game to be the first on the board!',
+      );
+    }
+    final youAreIn = entries.any((e) => e.uid == myUid);
+    final showPodium = entries.length >= 3;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      children: [
+        Text(
+          'ALL TIME',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+            color: AppColors.textSecondary,
           ),
-          const SizedBox(height: 20),
+        ),
+        const SizedBox(height: 16),
+        if (showPodium) ...[
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Expanded(child: _Podium(entry: entries[1], rank: 2, height: 70)),
-              Expanded(child: _Podium(entry: entries[0], rank: 1, height: 100)),
-              Expanded(child: _Podium(entry: entries[2], rank: 3, height: 50)),
+              Expanded(
+                child: _Podium(
+                  entry: entries[1],
+                  rank: 2,
+                  height: 70,
+                  isYou: entries[1].uid == myUid,
+                ),
+              ),
+              Expanded(
+                child: _Podium(
+                  entry: entries[0],
+                  rank: 1,
+                  height: 100,
+                  isYou: entries[0].uid == myUid,
+                ),
+              ),
+              Expanded(
+                child: _Podium(
+                  entry: entries[2],
+                  rank: 3,
+                  height: 50,
+                  isYou: entries[2].uid == myUid,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
-          for (var i = 3; i < entries.length; i++)
-            _Row(rank: i + 1, entry: entries[i]),
+        ],
+        for (var i = showPodium ? 3 : 0; i < entries.length; i++)
+          _Row(rank: i + 1, entry: entries[i], isYou: entries[i].uid == myUid),
+        if (!youAreIn) ...[
           const SizedBox(height: 8),
           Center(
             child: Text(
-              'Sample players for now',
+              'You are not on the board yet. Win a game to join it!',
+              textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ),
         ],
-      ),
+      ],
     );
   }
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: AppColors.textSecondary),
+      ),
+    ),
+  );
 }
 
 class _Podium extends StatelessWidget {
@@ -106,15 +135,17 @@ class _Podium extends StatelessWidget {
     required this.entry,
     required this.rank,
     required this.height,
+    required this.isYou,
   });
 
-  final _Entry entry;
+  final LeaderboardEntry entry;
   final int rank;
   final double height;
+  final bool isYou;
 
   @override
   Widget build(BuildContext context) {
-    final c = entry.color;
+    final c = isYou ? AppColors.primary : _colorFor(rank - 1);
     return Column(
       children: [
         CircleAvatar(
@@ -130,7 +161,7 @@ class _Podium extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          entry.isYou ? '${entry.name} (you)' : entry.name,
+          isYou ? '${entry.name} (you)' : entry.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -168,21 +199,20 @@ class _Podium extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.rank, required this.entry});
+  const _Row({required this.rank, required this.entry, required this.isYou});
 
   final int rank;
-  final _Entry entry;
+  final LeaderboardEntry entry;
+  final bool isYou;
 
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     decoration: BoxDecoration(
-      color: entry.isYou ? AppColors.primaryTint : AppColors.surface,
+      color: isYou ? AppColors.primaryTint : AppColors.surface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(
-        color: entry.isYou ? AppColors.primary : AppColors.border,
-      ),
+      border: Border.all(color: isYou ? AppColors.primary : AppColors.border),
     ),
     child: Row(
       children: [
@@ -198,7 +228,7 @@ class _Row extends StatelessWidget {
         ),
         CircleAvatar(
           radius: 16,
-          backgroundColor: entry.color,
+          backgroundColor: isYou ? AppColors.primary : _colorFor(rank - 1),
           child: Text(
             entry.name.isEmpty ? '?' : entry.name[0].toUpperCase(),
             style: const TextStyle(
@@ -210,9 +240,20 @@ class _Row extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            entry.isYou ? '${entry.name} (you)' : entry.name,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isYou ? '${entry.name} (you)' : entry.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text(
+                'Level ${entry.level}',
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              ),
+            ],
           ),
         ),
         Text(

@@ -4,15 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
+import '../../domain/type_accuracy.dart';
+import '../../domain/weekly_xp.dart';
 
-/// Sample numbers until the server records real activity.
-const _weekXp = [30.0, 50.0, 40.0, 70.0, 55.0, 90.0, 65.0];
-const _weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const _topics = [
-  ('Loops', 92, AppColors.green),
-  ('Functions', 78, AppColors.cyan),
-  ('Recursion', 54, AppColors.yellow),
-  ('Big O', 41, AppColors.pink),
+final _accuracyColors = [
+  AppColors.green,
+  AppColors.cyan,
+  AppColors.yellow,
+  AppColors.pink,
 ];
 
 class ProgressScreen extends ConsumerWidget {
@@ -21,7 +20,9 @@ class ProgressScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(playerProfileProvider).value;
-    final todayIndex = DateTime.now().weekday - 1;
+    final bars = weekBars(profile?.dailyXp ?? const {}, DateTime.now());
+    final maxXp = bars.fold<int>(0, (m, b) => b.xp > m ? b.xp : m);
+    final topics = typeAccuracy(profile?.stats ?? const {});
 
     return Scaffold(
       appBar: AppBar(title: const Text('My progress')),
@@ -63,7 +64,7 @@ class ProgressScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'XP this week',
+                    'XP, last 7 days',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 16),
@@ -71,6 +72,7 @@ class ProgressScreen extends ConsumerWidget {
                     height: 150,
                     child: BarChart(
                       BarChartData(
+                        maxY: maxXp == 0 ? 100.0 : maxXp * 1.15,
                         gridData: const FlGridData(show: false),
                         borderData: FlBorderData(show: false),
                         barTouchData: BarTouchData(enabled: false),
@@ -90,7 +92,7 @@ class ProgressScreen extends ConsumerWidget {
                               getTitlesWidget: (value, meta) => Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
-                                  _weekDays[value.toInt()],
+                                  bars[value.toInt()].label,
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: AppColors.textMuted,
@@ -101,14 +103,14 @@ class ProgressScreen extends ConsumerWidget {
                           ),
                         ),
                         barGroups: [
-                          for (var i = 0; i < _weekXp.length; i++)
+                          for (var i = 0; i < bars.length; i++)
                             BarChartGroupData(
                               x: i,
                               barRods: [
                                 BarChartRodData(
-                                  toY: _weekXp[i],
+                                  toY: bars[i].xp.toDouble(),
                                   width: 16,
-                                  color: i == todayIndex
+                                  color: bars[i].isToday
                                       ? AppColors.cyan
                                       : AppColors.primary,
                                   borderRadius: BorderRadius.circular(5),
@@ -131,17 +133,27 @@ class ProgressScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Accuracy by topic',
+                    'Accuracy by puzzle type',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  for (final (name, pct, color) in _topics) ...[
+                  if (topics.isEmpty) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      'Solve a few puzzles to see your accuracy here.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                  for (final (i, t) in topics.indexed) ...[
                     const SizedBox(height: 14),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(name, style: const TextStyle(fontSize: 13)),
+                        Text(t.label, style: const TextStyle(fontSize: 13)),
                         Text(
-                          '$pct%',
+                          '${t.percent}%',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
@@ -153,9 +165,9 @@ class ProgressScreen extends ConsumerWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(99),
                       child: LinearProgressIndicator(
-                        value: pct / 100,
+                        value: t.percent / 100,
                         minHeight: 7,
-                        color: color,
+                        color: _accuracyColors[i % _accuracyColors.length],
                         backgroundColor: AppColors.border,
                       ),
                     ),
@@ -167,7 +179,7 @@ class ProgressScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'Chart and topics are sample data for now',
+              'Accuracy counts puzzles only, not mini-games',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ),

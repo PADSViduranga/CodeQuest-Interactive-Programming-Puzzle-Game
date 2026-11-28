@@ -22,8 +22,6 @@ service cloud.firestore {
         && request.resource.data.currentStreak == 0
         && (!('longestStreak' in request.resource.data)
           || request.resource.data.longestStreak == 0)
-        && (!('longestStreak' in request.resource.data)
-          || request.resource.data.longestStreak == 0)
         && request.resource.data.keys().hasOnly([
           'displayName', 'isGuest', 'avatarId', 'selectedLanguage',
           'selectedLevel', 'totalXp', 'level', 'currentStreak',
@@ -37,6 +35,13 @@ service cloud.firestore {
         ]);
 
       allow delete: if isOwner(uid);
+    }
+
+    // Public leaderboard: name, avatar, XP and level only. Signed-in players
+    // can read it; only the server writes it.
+    match /leaderboard/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
     }
 
     // The world: stages and lessons. Signed-in players can read them.

@@ -15,6 +15,7 @@ class PlayerProfile {
     this.recentDays = const [],
     this.stats = const {},
     this.achievements = const [],
+    this.dailyXp = const {},
   });
 
   final String uid;
@@ -45,6 +46,9 @@ class PlayerProfile {
   /// Ids of the achievements the player has unlocked.
   final List<String> achievements;
 
+  /// XP earned per UTC day (YYYY-MM-DD), kept by the server.
+  final Map<String, int> dailyXp;
+
   factory PlayerProfile.fromMap(String uid, Map<String, dynamic> m) {
     return PlayerProfile(
       uid: uid,
@@ -61,7 +65,8 @@ class PlayerProfile {
       lastDailyBonusDay: m['lastDailyBonusDay'] as String?,
       recentDays:
           (m['recentDays'] as List?)?.whereType<String>().toList() ?? const [],
-      stats: _readStats(m['stats']),
+      stats: _readCounts(m['stats']),
+      dailyXp: _readCounts(m['dailyXp']),
       achievements:
           (m['achievements'] as List?)?.whereType<String>().toList() ??
           const [],
@@ -69,7 +74,7 @@ class PlayerProfile {
   }
 }
 
-Map<String, int> _readStats(Object? raw) {
+Map<String, int> _readCounts(Object? raw) {
   if (raw is! Map) return const {};
   return {
     for (final e in raw.entries)

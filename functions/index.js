@@ -7,6 +7,9 @@ const { newBadges } = require('./badges');
 const { DAILY_BONUS_XP, dailyBonusStatus } = require('./daily');
 const { newAchievements, bumpStat, maxStat } = require('./achievements');
 const { isMiniGameId } = require('./mini_games');
+const { leaderboardEntry } = require('./leaderboard');
+const { dailyXpUpdate } = require('./daily_xp');
+const { recordAttempt } = require('./accuracy');
 const { runPython } = require('./judge0');
 
 initializeApp();
@@ -19,6 +22,13 @@ function requireUid(request) {
   const uid = request.auth && request.auth.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
   return uid;
+}
+
+/** Keeps the public leaderboard copy of a player in step with their XP. */
+function writeLeaderboard(tx, uid, user, totalXp, level) {
+  const entry = leaderboardEntry(user, totalXp, level);
+  if (!entry) return;
+  tx.set(db.doc(`leaderboard/${uid}`), { ...entry, updatedAt: FieldValue.serverTimestamp() });
 }
 
 exports.ping = onCall(() => ({ ok: true }));
@@ -100,9 +110,10 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
 
     const user = userSnap.exists ? userSnap.data() : {};
     const oldLevel = user.level || 1;
-    const stats = correct
+    const solved = correct
       ? maxStat(bumpStat(user.stats, 'puzzlesSolved'), 'bestCombo', combo)
       : user.stats || {};
+    const stats = recordAttempt(solved, secret.type, correct);
     const ach = correct
       ? newAchievements({ ...user, stats })
       : { unlocked: [], bonusXp: 0 };
@@ -152,11 +163,15 @@ exports.submitAnswer = onCall({ timeoutSeconds: 60 }, async (request) => {
           longestStreak: streak.longestStreak,
           lastStreakDay: streak.lastStreakDay,
           recentDays: streak.recentDays,
+          dailyXp: dailyXpUpdate(user, dayKey(new Date()), xpAwarded + ach.bonusXp),
           stats,
           achievements: [...(user.achievements || []), ...ach.unlocked.map((a) => a.id)],
         },
         { merge: true },
       );
+      writeLeaderboard(tx, uid, user, newTotalXp, newLevel);
+    } else if (userSnap.exists) {
+      tx.set(userRef, { stats }, { merge: true });
     }
     return result;
   });
@@ -208,11 +223,13 @@ exports.awardMiniGameXp = onCall(async (request) => {
         longestStreak: streak.longestStreak,
         lastStreakDay: streak.lastStreakDay,
         recentDays: streak.recentDays,
+        dailyXp: dailyXpUpdate(user, dayKey(new Date()), MINI_GAME_XP + ach.bonusXp),
         stats,
         achievements: [...(user.achievements || []), ...ach.unlocked.map((a) => a.id)],
       },
       { merge: true },
     );
+    writeLeaderboard(tx, uid, user, totalXp, level);
     return {
       xpAwarded: MINI_GAME_XP,
       totalXp,
@@ -273,11 +290,13 @@ exports.claimDailyBonus = onCall(async (request) => {
           level,
           badges: [...(user.badges || []), ...earned.map((b) => b.id)],
           lastDailyBonusDay: today,
+          dailyXp: dailyXpUpdate(user, today, DAILY_BONUS_XP + ach.bonusXp),
           stats,
           achievements: [...(user.achievements || []), ...ach.unlocked.map((a) => a.id)],
         },
         { merge: true },
       );
+      writeLeaderboard(tx, uid, user, totalXp, level);
       return {
         status: 'claimed',
         xpAwarded: DAILY_BONUS_XP,
