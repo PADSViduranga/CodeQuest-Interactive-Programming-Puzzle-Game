@@ -61,3 +61,6 @@ List<TypeAccuracy> typeAccuracy(Map<String, int> stats) {
   });
   return rows;
 }
+
+/// The friendly name of a puzzle type.
+String puzzleTypeLabel(String type) => _labels[type] ?? _prettify(type);

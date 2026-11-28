@@ -27,6 +27,7 @@ class AppRoutes {
   static const levelUp = '/level-up';
   static const badge = '/badge';
   static const achievements = '/achievements';
+  static const admin = '/admin';
   static const settings = '/settings';
   static const privacy = '/privacy';
   static const terms = '/terms';

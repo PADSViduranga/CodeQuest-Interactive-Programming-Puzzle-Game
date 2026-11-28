@@ -30,7 +30,7 @@ class LevelBar extends StatelessWidget {
             Text(
               p.xpForNext == 0
                   ? 'Max level'
-                  : '${_group(p.xpIntoLevel)} / ${_group(p.xpForNext)} XP',
+                  : '${groupThousands(p.xpIntoLevel)} / ${groupThousands(p.xpForNext)} XP',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -55,5 +55,5 @@ class LevelBar extends StatelessWidget {
 }
 
 /// 1000 -> "1,000".
-String _group(int n) =>
+String groupThousands(int n) =>
     n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');

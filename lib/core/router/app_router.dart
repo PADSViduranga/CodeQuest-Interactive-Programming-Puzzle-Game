@@ -23,6 +23,7 @@ import '../../features/profile/presentation/providers/profile_provider.dart';
 import '../../features/progress/presentation/screens/progress_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/rewards/presentation/screens/achievements_screen.dart';
+import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/rewards/presentation/screens/badge_unlocked_screen.dart';
 import '../../features/rewards/presentation/screens/level_up_screen.dart';
 import '../../features/rewards/presentation/screens/stage_complete_screen.dart';
@@ -202,6 +203,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.achievements,
         builder: (_, _) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (_, _) => const AdminDashboardScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,

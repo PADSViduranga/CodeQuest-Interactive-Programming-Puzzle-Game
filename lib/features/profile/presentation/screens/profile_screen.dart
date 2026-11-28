@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../admin/presentation/providers/admin_provider.dart';
 import '../../../progress/presentation/widgets/level_bar.dart';
 import '../../../rewards/domain/achievement_catalog.dart';
 import '../../../rewards/presentation/widgets/badges_section.dart';
@@ -91,6 +92,26 @@ class ProfileScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/achievements'),
             ),
+          ),
+          Consumer(
+            builder: (context, ref, _) {
+              final isAdmin = ref
+                  .watch(isAdminProvider)
+                  .maybeWhen(data: (v) => v, orElse: () => false);
+              if (!isAdmin) return const SizedBox.shrink();
+              return Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.admin_panel_settings_outlined,
+                    color: AppColors.primaryLight,
+                  ),
+                  title: const Text('Admin dashboard'),
+                  subtitle: const Text('Totals across all players'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/admin'),
+                ),
+              );
+            },
           ),
           if (isGuest)
             Card(

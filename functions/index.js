@@ -10,6 +10,7 @@ const { isMiniGameId } = require('./mini_games');
 const { leaderboardEntry } = require('./leaderboard');
 const { dailyXpUpdate } = require('./daily_xp');
 const { recordAttempt } = require('./accuracy');
+const { buildReport, REPORT_USER_LIMIT } = require('./admin_report');
 const { runPython } = require('./judge0');
 
 initializeApp();
@@ -21,6 +22,14 @@ const MAX_CODE_LENGTH = 5000;
 function requireUid(request) {
   const uid = request.auth && request.auth.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  return uid;
+}
+
+/** Only players with an admins/{uid} entry may continue. */
+async function requireAdmin(request) {
+  const uid = requireUid(request);
+  const snap = await db.doc(`admins/${uid}`).get();
+  if (!snap.exists) throw new HttpsError('permission-denied', 'Admins only.');
   return uid;
 }
 
@@ -312,4 +321,16 @@ exports.claimDailyBonus = onCall(async (request) => {
     console.error('claimDailyBonus failed', e);
     throw new HttpsError('internal', String((e && e.message) || e).slice(0, 100));
   }
+});
+
+/** Totals across all players, for admins only. No per-player data. */
+exports.getAdminReport = onCall(async (request) => {
+  await requireAdmin(request);
+  const snap = await db
+    .collection('users')
+    .select('isGuest', 'totalXp', 'level', 'dailyXp', 'stats', 'badges', 'achievements')
+    .limit(REPORT_USER_LIMIT + 1)
+    .get();
+  const users = snap.docs.slice(0, REPORT_USER_LIMIT).map((d) => d.data());
+  return buildReport(users, dayKey(new Date()), { truncated: snap.size > REPORT_USER_LIMIT });
 });
