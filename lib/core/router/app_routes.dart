@@ -12,6 +12,7 @@ class AppRoutes {
   static const chooseLevel = '/choose-level';
 
   // Main tabs
+  static const start = '/start';
   static const home = '/home';
   static const daily = '/daily';
   static const leaderboard = '/leaderboard';

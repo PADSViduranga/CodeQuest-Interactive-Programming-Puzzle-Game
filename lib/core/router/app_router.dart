@@ -15,6 +15,9 @@ import '../../features/games/presentation/screens/game_play_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/main_shell.dart';
+import '../../features/home/presentation/screens/start_screen.dart';
+import '../../features/auth/presentation/widgets/guest_time_limit_guard.dart';
+import '../../features/profile/presentation/widgets/profile_sync.dart';
 import '../../features/leaderboard/presentation/screens/leaderboard_screen.dart';
 import '../../features/lessons/presentation/screens/lesson_screen.dart';
 import '../../features/onboarding/presentation/screens/choose_language_screen.dart';
@@ -63,7 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // A guest may open Register to upgrade their account.
       final guestRegistering = user.isGuest && location == AppRoutes.register;
-      if (onAuthPage && !guestRegistering) return AppRoutes.home;
+      if (onAuthPage && !guestRegistering) return AppRoutes.start;
 
       // Wait for the profile, then make sure language and level are chosen.
       final profileState = ref.read(playerProfileProvider);
@@ -74,7 +77,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final needsSetup =
           profile.selectedLanguage == null || profile.selectedLevel == null;
       final onSetupPage = setupPages.contains(location);
-      if (needsSetup && !onSetupPage && !guestRegistering) {
+      if (needsSetup &&
+          !onSetupPage &&
+          !guestRegistering &&
+          location != AppRoutes.start) {
         return AppRoutes.chooseLanguage;
       }
       if (!needsSetup && onSetupPage) return AppRoutes.home;
@@ -104,6 +110,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // The five main tabs
+      GoRoute(
+        path: AppRoutes.start,
+        builder: (_, _) =>
+            const ProfileSync(child: GuestTimeLimitGuard(child: StartScreen())),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MainShell(navigationShell: shell),
         branches: [
