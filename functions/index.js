@@ -6,6 +6,7 @@ const { dayKey, nextStreak } = require('./streak');
 const { newBadges } = require('./badges');
 const { DAILY_BONUS_XP, dailyBonusStatus } = require('./daily');
 const { newAchievements, bumpStat, maxStat } = require('./achievements');
+const { isMiniGameId } = require('./mini_games');
 const { runPython } = require('./judge0');
 
 initializeApp();
@@ -169,7 +170,7 @@ const MINI_GAME_XP = 50;
 exports.awardMiniGameXp = onCall(async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   const gameId = request.data && request.data.gameId;
-  if (typeof gameId !== 'string' || !/^[a-z0-9_]{1,40}$/.test(gameId)) {
+  if (!isMiniGameId(gameId)) {
     throw new HttpsError('invalid-argument', 'Bad game id.');
   }
   const db = getFirestore();
