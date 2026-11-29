@@ -159,6 +159,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                         ListTileControlAffinity.leading,
                                     value: _agreed,
                                     activeColor: authPurple,
+                                    side: const BorderSide(
+                                      color: authPurple,
+                                      width: 2,
+                                    ),
                                     onChanged: (v) =>
                                         setState(() => _agreed = v ?? false),
                                     title: const Text(
