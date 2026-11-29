@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/chunky_button.dart';
 import '../../../../core/widgets/game_scene.dart';
 import '../../../../core/widgets/mito_logo.dart';
-import '../../../../core/widgets/mode_toggle_button.dart';
 
 const _outline = [
   Shadow(offset: Offset(-2, -2), color: GameColors.titleOutline),
@@ -94,7 +93,6 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Positioned(top: 12, right: 16, child: ModeToggleButton()),
             ],
           ),
         ),

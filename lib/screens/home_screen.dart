@@ -1,15 +1,32 @@
 import 'package:flutter/material.dart';
-
-import '../core/theme/app_colors.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/theme/game_theme.dart';
+import '../core/widgets/game_scene.dart';
 import '../data/game_catalog.dart';
-import '../models/game_definition.dart';
-import '../integration/game_module_adapter.dart';
 import '../features/profile/presentation/providers/profile_provider.dart';
+import '../integration/game_module_adapter.dart';
+import '../models/game_definition.dart';
 import '../services/player_progress.dart';
+
+const _outline = [
+  Shadow(offset: Offset(-2, -2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(2, -2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(-2, 2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(2, 3), color: GameColors.titleOutline),
+];
+
+const _grey = Color(0xFF5B6B7B);
+const _purple = Color(0xFF8E6BD9);
+const _purpleEdge = Color(0xFF5E3FB0);
+const _orange = Color(0xFFFF9F43);
+const _orangeEdge = Color(0xFFD9761A);
+const _blue = Color(0xFF2F9BD6);
+const _blueEdge = Color(0xFF1E6FA0);
+const _green = Color(0xFF5DB84A);
+const _greenEdge = Color(0xFF3F8A2F);
+const _red = Color(0xFFE5484D);
+const _pink = Color(0xFFFF79C6);
+const _pinkEdge = Color(0xFFC24A94);
 
 class GameHomeScreen extends ConsumerStatefulWidget {
   const GameHomeScreen({super.key});
@@ -24,12 +41,13 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
   String query = '';
 
   static const categories = ['All', 'Code', 'Algorithms', 'Web', 'Tools'];
-  static List<Color> get accents => [
-    GameTheme.cyan,
-    GameTheme.neon,
-    GameTheme.gold,
-    GameTheme.heart,
-    AppColors.greenInk,
+  static const faces = [_purple, _orange, _blue, _green, _pink];
+  static const edges = [
+    _purpleEdge,
+    _orangeEdge,
+    _blueEdge,
+    _greenEdge,
+    _pinkEdge,
   ];
 
   @override
@@ -68,19 +86,7 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
       }
     });
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.background,
-              GameTheme.background,
-              GameTheme.background,
-            ],
-            stops: [0, .35, 1],
-          ),
-        ),
+      body: GameScene(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -108,23 +114,33 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
                     sliver: SliverToBoxAdapter(
                       child: Row(
                         children: [
-                          Expanded(
+                          const Expanded(
                             child: Text(
                               'CHOOSE YOUR NEXT RUN',
                               style: TextStyle(
-                                color: GameTheme.muted,
+                                color: GameColors.ink,
                                 fontSize: 12,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w900,
                                 letterSpacing: 1.4,
                               ),
                             ),
                           ),
-                          Text(
-                            '${filteredGames.length} GAMES',
-                            style: TextStyle(
-                              color: GameTheme.cyan,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '${filteredGames.length} GAMES',
+                              style: const TextStyle(
+                                color: _blueEdge,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
                           ),
                         ],
@@ -132,12 +148,15 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
                     ),
                   ),
                   if (filteredGames.isEmpty)
-                    SliverFillRemaining(
+                    const SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(
                         child: Text(
                           'No games match that search.',
-                          style: TextStyle(color: GameTheme.muted),
+                          style: TextStyle(
+                            color: GameColors.ink,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     )
@@ -180,75 +199,100 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
     );
   }
 
+  Widget _round(Widget child, Color face, Color edge, double size) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: face,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: 3),
+      boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 3))],
+    ),
+    child: child,
+  );
+
   Widget _header() => Row(
     children: [
-      Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [GameTheme.purple, GameTheme.neon]),
-          borderRadius: BorderRadius.circular(15),
-          boxShadow: [
-            BoxShadow(
-              color: GameTheme.neon.withValues(alpha: .28),
-              blurRadius: 18,
-            ),
-          ],
-        ),
-        child: Icon(Icons.code_rounded, color: AppColors.textPrimary),
+      _round(
+        const Icon(Icons.code_rounded, color: Colors.white),
+        _purple,
+        _purpleEdge,
+        50,
       ),
       const SizedBox(width: 12),
-      Expanded(
+      const Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'CODE QUEST',
               style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 17,
+                color: GameColors.title,
+                fontSize: 22,
                 fontWeight: FontWeight.w900,
-                letterSpacing: 1.5,
+                letterSpacing: 1.2,
+                shadows: _outline,
               ),
             ),
             Text(
               'ARCADE  /  PLAYER HUB',
               style: TextStyle(
-                color: GameTheme.muted,
+                color: GameColors.ink,
                 fontSize: 10,
+                fontWeight: FontWeight.w800,
                 letterSpacing: 1.3,
               ),
             ),
           ],
         ),
       ),
-      IconButton(
-        tooltip: 'Daily challenges',
-        onPressed: () => _openGame(GameCatalog.games[1]),
-        icon: const Icon(Icons.calendar_month_outlined),
-        color: GameTheme.cyan,
+      Tooltip(
+        message: 'Daily challenges',
+        child: GestureDetector(
+          onTap: () => _openGame(GameCatalog.games[1]),
+          child: _round(
+            const Icon(Icons.calendar_month_outlined, color: Colors.white),
+            _blue,
+            _blueEdge,
+            46,
+          ),
+        ),
       ),
-      CircleAvatar(
-        backgroundColor: AppColors.primaryTint,
-        child: Icon(Icons.person, color: AppColors.primaryLight),
+      const SizedBox(width: 10),
+      _round(
+        const Icon(Icons.person, color: Colors.white),
+        _orange,
+        _orangeEdge,
+        46,
       ),
     ],
   );
 
-  Widget _profilePanel() => Container(
-    padding: const EdgeInsets.all(20),
+  Widget _card({required Widget child, EdgeInsets? padding}) => Container(
+    padding: padding ?? const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: [AppColors.surfaceRaised, AppColors.surface],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
+      color: Colors.white,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: GameTheme.neon.withValues(alpha: .3)),
-      boxShadow: [
-        BoxShadow(color: GameTheme.neon.withValues(alpha: .1), blurRadius: 28),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x33000000),
+          blurRadius: 12,
+          offset: Offset(0, 5),
+        ),
       ],
     ),
+    child: child,
+  );
+
+  static const _tiny = TextStyle(
+    color: _grey,
+    fontWeight: FontWeight.w900,
+    fontSize: 10,
+    letterSpacing: 1,
+  );
+
+  Widget _profilePanel() => _card(
     child: AnimatedBuilder(
       animation: PlayerProgress.instance,
       builder: (context, _) => LayoutBuilder(
@@ -257,26 +301,23 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
           final compact = constraints.maxWidth < 570;
           final identity = Row(
             children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: GameTheme.purple.withValues(alpha: .42),
-                  border: Border.all(color: GameTheme.neon, width: 2),
-                ),
-                child: Icon(Icons.terminal, size: 29, color: GameTheme.cyan),
+              _round(
+                const Icon(Icons.terminal, size: 29, color: Colors.white),
+                _purple,
+                _purpleEdge,
+                60,
               ),
               const SizedBox(width: 14),
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'PLAYER 01',
                       style: TextStyle(
-                        color: GameTheme.muted,
+                        color: _grey,
                         fontSize: 11,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -285,91 +326,60 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
                       'Code Explorer',
                       style: TextStyle(
                         fontSize: 19,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
+                        color: GameColors.ink,
                       ),
                     ),
                   ],
                 ),
               ),
               const Spacer(),
-              _stat(Icons.bolt, 'LVL ${player.level}', GameTheme.neon),
+              _stat(Icons.bolt, 'LVL ${player.level}', _purple),
             ],
+          );
+          final xpText = Text(
+            '${player.xp} / ${player.xpForNext} XP',
+            style: const TextStyle(
+              color: GameColors.ink,
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+            ),
           );
           final progress = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'NEXT LEVEL',
-                      style: TextStyle(
-                        color: GameTheme.muted,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                  if (!compact)
-                    Text(
-                      '${player.xp} / ${player.xpForNext} XP',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  const Expanded(child: Text('NEXT LEVEL', style: _tiny)),
+                  if (!compact) xpText,
                   const SizedBox(width: 12),
-                  _stat(
-                    Icons.monetization_on,
-                    '${player.coins}',
-                    GameTheme.gold,
-                  ),
+                  _stat(Icons.monetization_on, '${player.coins}', _orange),
                 ],
               ),
               if (compact) ...[
                 const SizedBox(height: 5),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    '${player.xp} / ${player.xpForNext} XP',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                Align(alignment: Alignment.centerRight, child: xpText),
               ],
               const SizedBox(height: 9),
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: LinearProgressIndicator(
                   value: player.levelProgress,
-                  minHeight: 8,
-                  backgroundColor: AppColors.surface,
-                  valueColor: AlwaysStoppedAnimation(GameTheme.neon),
+                  minHeight: 12,
+                  backgroundColor: const Color(0xFFE6ECF3),
+                  valueColor: const AlwaysStoppedAnimation(Color(0xFFFFB400)),
                 ),
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'CHALLENGES CLEARED',
-                      style: TextStyle(
-                        color: GameTheme.muted,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                        letterSpacing: 1,
-                      ),
-                    ),
+                  const Expanded(
+                    child: Text('CHALLENGES CLEARED', style: _tiny),
                   ),
                   Text(
                     '${player.completedGames.length} / ${GameCatalog.games.length}',
-                    style: TextStyle(
-                      color: GameTheme.cyan,
+                    style: const TextStyle(
+                      color: _purpleEdge,
                       fontWeight: FontWeight.w900,
                       fontSize: 11,
                     ),
@@ -390,43 +400,38 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
     ),
   );
 
-  Widget _featuredChallenge() => InkWell(
-    borderRadius: BorderRadius.circular(22),
+  Widget _featuredChallenge() => GestureDetector(
     onTap: () => _openGame(GameCatalog.games[2]),
     child: Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.primaryTint, AppColors.surface],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: GameColors.yellow,
         borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(color: GameColors.yellowEdge, offset: Offset(0, 5)),
+        ],
       ),
       child: Row(
         children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: GameTheme.gold.withValues(alpha: .13),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(
+          _round(
+            const Icon(
               Icons.local_fire_department,
-              color: GameTheme.gold,
+              color: Colors.white,
               size: 28,
             ),
+            _orange,
+            _orangeEdge,
+            54,
           ),
           const SizedBox(width: 14),
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'DAILY CHALLENGE  •  +80 XP',
                   style: TextStyle(
-                    color: GameTheme.gold,
+                    color: _orangeEdge,
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
                     letterSpacing: .9,
@@ -435,105 +440,127 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
                 SizedBox(height: 5),
                 Text(
                   'Big O Sprint',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: GameColors.ink,
+                  ),
                 ),
                 Text(
                   'Can you spot the runtime?',
-                  style: TextStyle(color: GameTheme.muted, fontSize: 12),
+                  style: TextStyle(
+                    color: GameColors.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
           ),
-          Icon(Icons.arrow_forward_rounded, color: AppColors.textPrimary),
+          const Icon(Icons.arrow_forward_rounded, color: GameColors.ink),
         ],
       ),
     ),
   );
 
-  Widget _searchAndCategories() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      TextField(
-        controller: searchController,
-        onChanged: (value) => setState(() => query = value),
-        decoration: InputDecoration(
-          hintText: 'Search games, concepts...',
-          prefixIcon: Icon(Icons.search, color: GameTheme.cyan),
+  Widget _searchAndCategories() {
+    OutlineInputBorder border(Color c) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: c, width: 2),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: searchController,
+          onChanged: (value) => setState(() => query = value),
+          style: const TextStyle(
+            color: GameColors.ink,
+            fontWeight: FontWeight.w700,
+          ),
+          decoration: InputDecoration(
+            hintText: 'Search games, concepts...',
+            hintStyle: const TextStyle(color: Color(0xFF9AA7B5)),
+            prefixIcon: const Icon(Icons.search, color: _purple),
+            filled: true,
+            fillColor: Colors.white,
+            border: border(Colors.white),
+            enabledBorder: border(Colors.white),
+            focusedBorder: border(_purple),
+          ),
         ),
-      ),
-      const SizedBox(height: 13),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: categories.map((category) {
-            final selected = selectedCategory == category;
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                label: Text(category),
-                selected: selected,
-                onSelected: (_) => setState(() => selectedCategory = category),
-                selectedColor: GameTheme.purple,
-                backgroundColor: GameTheme.card,
-                side: BorderSide(
-                  color: selected ? GameTheme.neon : AppColors.border,
+        const SizedBox(height: 13),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: categories.map((category) {
+              final selected = selectedCategory == category;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(category),
+                  selected: selected,
+                  onSelected: (_) =>
+                      setState(() => selectedCategory = category),
+                  selectedColor: GameColors.yellow,
+                  backgroundColor: Colors.white,
+                  checkmarkColor: GameColors.ink,
+                  side: BorderSide(
+                    color: selected ? GameColors.yellowEdge : Colors.white,
+                    width: 2,
+                  ),
+                  labelStyle: const TextStyle(
+                    color: GameColors.ink,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-                labelStyle: TextStyle(
-                  color: selected ? AppColors.onPrimary : GameTheme.muted,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _gameCard(GameDefinition game, int index) {
-    final accent = accents[index % accents.length];
+    final face = faces[index % faces.length];
+    final edge = edges[index % edges.length];
+    final diff = _difficultyColor(game.difficulty);
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () => _openGame(game),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: GameTheme.card,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: accent.withValues(alpha: .25)),
-          boxShadow: [
-            BoxShadow(color: accent.withValues(alpha: .06), blurRadius: 17),
-          ],
+          boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 4))],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(_gameIcon(game.id), color: accent),
+                _round(
+                  Icon(_gameIcon(game.id), color: Colors.white),
+                  face,
+                  edge,
+                  44,
                 ),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 9,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: _difficultyColor(game.difficulty)
-                        .withValues(alpha: .13),
+                    color: diff,
                     borderRadius: BorderRadius.circular(30),
                   ),
                   child: Text(
                     game.difficulty.toUpperCase(),
-                    style: TextStyle(
-                      color: _difficultyColor(game.difficulty),
+                    style: const TextStyle(
+                      color: Colors.white,
                       fontSize: 9,
                       fontWeight: FontWeight.w900,
                       letterSpacing: .5,
@@ -547,18 +574,18 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
               game.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: GameColors.ink,
+              ),
             ),
             const SizedBox(height: 5),
             Text(
               game.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: GameTheme.muted,
-                fontSize: 11,
-                height: 1.35,
-              ),
+              style: const TextStyle(color: _grey, fontSize: 11, height: 1.35),
             ),
             const SizedBox(height: 10),
             Row(
@@ -566,24 +593,36 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
                 Text(
                   game.category.toUpperCase(),
                   style: TextStyle(
-                    color: accent,
+                    color: edge,
                     fontSize: 9,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w900,
                     letterSpacing: .8,
                   ),
                 ),
                 const Spacer(),
-                Icon(
-                  Icons.play_arrow_rounded,
-                  color: AppColors.textSecondary,
-                  size: 17,
-                ),
-                Text(
-                  ' PLAY',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                Container(
+                  padding: const EdgeInsets.fromLTRB(4, 2, 10, 2),
+                  decoration: BoxDecoration(
+                    color: GameColors.yellow,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.play_arrow_rounded,
+                        color: GameColors.ink,
+                        size: 17,
+                      ),
+                      Text(
+                        ' PLAY',
+                        style: TextStyle(
+                          color: GameColors.ink,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -594,30 +633,37 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
     );
   }
 
-  Widget _stat(IconData icon, String label, Color color) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 17, color: color),
-      const SizedBox(width: 4),
-      Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
+  Widget _stat(IconData icon, String label, Color color) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: Colors.white),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 
   Color _difficultyColor(String difficulty) {
     switch (difficulty) {
       case 'Hard':
-        return GameTheme.heart;
+        return _red;
       case 'Medium':
-        return GameTheme.gold;
+        return _orange;
       default:
-        return AppColors.greenInk;
+        return _green;
     }
   }
 

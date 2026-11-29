@@ -6,8 +6,28 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/chunky_button.dart';
 import '../../../../core/widgets/game_scene.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/auth_style.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../domain/learning_options.dart';
+
+const _faces = [
+  Color(0xFF8E6BD9),
+  Color(0xFFFF9F43),
+  Color(0xFF2F9BD6),
+  Color(0xFF5DB84A),
+  Color(0xFFE5484D),
+  Color(0xFFFF79C6),
+];
+const _edges = [
+  Color(0xFF5E3FB0),
+  Color(0xFFD9761A),
+  Color(0xFF1E6FA0),
+  Color(0xFF3F8A2F),
+  Color(0xFFA82A30),
+  Color(0xFFC24A94),
+];
+const _ringGreen = Color(0xFF5DB84A);
+const _ringGreenEdge = Color(0xFF3F8A2F);
 
 class ChooseLanguageScreen extends ConsumerStatefulWidget {
   const ChooseLanguageScreen({super.key});
@@ -42,85 +62,72 @@ class _ChooseLanguageScreenState extends ConsumerState<ChooseLanguageScreen> {
     return Scaffold(
       body: GameScene(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Material(
-                      color: GameColors.yellow,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => context.go(AppRoutes.start),
-                        child: const SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            Icons.arrow_back_rounded,
-                            color: GameColors.ink,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    const Expanded(
-                      child: Text(
-                        'Pick your language',
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          color: GameColors.title,
-                          shadows: _outline,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Align(
+          child: Column(
+            children: [
+              AuthTopBar(
+                title: 'Pick your language',
+                onBack: () => context.go(AppRoutes.start),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
+                child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Step 1 of 2 · you can change it later',
                     style: TextStyle(
                       color: GameColors.ink,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
-                    childAspectRatio: 1.7,
-                    children: [
-                      for (final l in languageOptions)
-                        _LanguageCard(
-                          option: l,
-                          selected: _selected == l.id,
-                          onTap: () => setState(() => _selected = l.id),
-                        ),
-                    ],
-                  ),
+              ),
+              Expanded(
+                child: GridView.count(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
+                  childAspectRatio: 1.25,
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                  children: [
+                    for (var i = 0; i < languageOptions.length; i++)
+                      _LanguageCard(
+                        option: languageOptions[i],
+                        face: _faces[i % _faces.length],
+                        edge: _edges[i % _edges.length],
+                        selected: _selected == languageOptions[i].id,
+                        onTap: () =>
+                            setState(() => _selected = languageOptions[i].id),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                Opacity(
-                  opacity: canContinue ? 1 : 0.5,
-                  child: ChunkyButton(
-                    label: _saving ? 'Saving...' : 'Continue',
-                    faceColor: GameColors.yellow,
-                    edgeColor: GameColors.yellowEdge,
-                    labelColor: GameColors.ink,
-                    onPressed: () {
-                      if (canContinue) _continue();
-                    },
-                  ),
+              ),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x33000000), blurRadius: 12),
+                  ],
                 ),
-              ],
-            ),
+                child: ChunkyButton(
+                  label: _saving ? 'Saving...' : 'Continue',
+                  faceColor: canContinue
+                      ? GameColors.yellow
+                      : const Color(0xFFD5DEE8),
+                  edgeColor: canContinue
+                      ? GameColors.yellowEdge
+                      : const Color(0xFFB7C4D2),
+                  labelColor: canContinue
+                      ? GameColors.ink
+                      : const Color(0xFF8FA3B8),
+                  onPressed: () {
+                    if (canContinue) _continue();
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -128,84 +135,91 @@ class _ChooseLanguageScreenState extends ConsumerState<ChooseLanguageScreen> {
   }
 }
 
-/// Dark outline around the yellow title, like the Farm Flip logo.
-const _outline = [
-  Shadow(color: GameColors.titleOutline, offset: Offset(-2, -2)),
-  Shadow(color: GameColors.titleOutline, offset: Offset(2, -2)),
-  Shadow(color: GameColors.titleOutline, offset: Offset(-2, 2)),
-  Shadow(color: GameColors.titleOutline, offset: Offset(2, 2)),
-  Shadow(color: GameColors.titleOutline, offset: Offset(0, 3)),
-  Shadow(color: GameColors.titleOutline, offset: Offset(0, -3)),
-  Shadow(color: GameColors.titleOutline, offset: Offset(3, 0)),
-  Shadow(color: GameColors.titleOutline, offset: Offset(-3, 0)),
-];
-
 class _LanguageCard extends StatelessWidget {
   const _LanguageCard({
     required this.option,
+    required this.face,
+    required this.edge,
     required this.selected,
     required this.onTap,
   });
 
   final LanguageOption option;
+  final Color face;
+  final Color edge;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: GameColors.yellow,
-            borderRadius: BorderRadius.circular(18),
-            border: selected ? Border.all(color: Colors.white, width: 4) : null,
-            boxShadow: [
-              const BoxShadow(
-                color: GameColors.yellowEdge,
-                offset: Offset(0, 5),
-              ),
-              if (selected)
-                BoxShadow(
-                  color: GameColors.yellow.withValues(alpha: 0.8),
-                  blurRadius: 20,
-                ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: GameColors.cream,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  option.short,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.w900,
-                    color: GameColors.ink,
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: selected
+                    ? Border.all(color: _ringGreen, width: 4)
+                    : null,
+                boxShadow: [
+                  BoxShadow(
+                    color: selected ? _ringGreenEdge : edge,
+                    offset: const Offset(0, 5),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                option.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: GameColors.ink,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: face,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: [
+                        BoxShadow(color: edge, offset: const Offset(0, 3)),
+                      ],
+                    ),
+                    child: Text(
+                      option.short,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    option.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
+                      color: GameColors.ink,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          if (selected)
+            const Positioned(
+              top: 8,
+              right: 8,
+              child: Icon(
+                Icons.check_circle_rounded,
+                color: _ringGreen,
+                size: 26,
+              ),
+            ),
+        ],
       ),
     );
   }

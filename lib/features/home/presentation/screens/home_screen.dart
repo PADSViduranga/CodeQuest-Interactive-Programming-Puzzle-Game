@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/game_scene.dart';
-import '../../../../core/widgets/mode_toggle_button.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/guest_timer_provider.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
@@ -34,6 +34,28 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
+                    Tooltip(
+                      message: 'Home',
+                      child: Material(
+                        color: GameColors.yellow,
+                        shape: const CircleBorder(
+                          side: BorderSide(color: Colors.white, width: 3),
+                        ),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => context.go(AppRoutes.start),
+                          child: const SizedBox(
+                            width: 46,
+                            height: 46,
+                            child: Icon(
+                              Icons.home_rounded,
+                              color: GameColors.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,8 +79,6 @@ class HomeScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const ModeToggleButton(),
-                    const SizedBox(width: 6),
                     IconButton(
                       tooltip: 'Mini-games',
                       onPressed: () => context.push('/minigames'),

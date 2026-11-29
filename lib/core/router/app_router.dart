@@ -80,7 +80,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (needsSetup &&
           !onSetupPage &&
           !guestRegistering &&
-          location != AppRoutes.start) {
+          location != AppRoutes.start &&
+          location != AppRoutes.profile &&
+          location != AppRoutes.leaderboard &&
+          location != AppRoutes.progress) {
         return AppRoutes.chooseLanguage;
       }
       if (!needsSetup && onSetupPage) return AppRoutes.home;
