@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/failures.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/game_scene.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/auth_style.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -48,116 +50,116 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Reset password'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-          onPressed: () => context.pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 84,
-                        height: 84,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryTint,
-                          borderRadius: BorderRadius.circular(26),
-                          border: Border.all(color: AppColors.primary),
-                          boxShadow: AppColors.glow(AppColors.primary),
-                        ),
-                        child: Icon(
-                          Icons.mail_outline_rounded,
-                          size: 38,
-                          color: AppColors.primaryLight,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      'Enter your email and we will send you a link to reset your password.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 20),
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        hintText: 'you@example.com',
-                      ),
-                      validator: (v) => (v == null || !v.contains('@'))
-                          ? 'Enter a valid email'
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
-                    if (_sent)
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.greenTint,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: AppColors.green.withValues(alpha: 0.6),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.check_circle, color: AppColors.green),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Link sent. Check your inbox, and your spam folder too.',
-                                style: TextStyle(color: AppColors.greenInk),
+      body: GameScene(
+        child: SafeArea(
+          child: Column(
+            children: [
+              AuthTopBar(title: 'Reset password', onBack: () => context.pop()),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 400),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 84,
+                              height: 84,
+                              decoration: BoxDecoration(
+                                color: GameColors.yellow,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 4,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: GameColors.yellowEdge,
+                                    offset: Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.mail_outline_rounded,
+                                size: 40,
+                                color: GameColors.ink,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    if (_error != null)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.dangerTint,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.danger.withValues(alpha: 0.6),
                           ),
-                        ),
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(
-                            color: AppColors.danger,
-                            fontSize: 13,
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Enter your email and we will send you a link to reset your password.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: GameColors.ink,
+                            ),
                           ),
-                        ),
-                      ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: _loading ? null : _send,
-                      child: Text(
-                        _loading ? 'Please wait...' : 'Send reset link',
+                          const SizedBox(height: 16),
+                          AuthCard(
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  TextFormField(
+                                    controller: _email,
+                                    keyboardType: TextInputType.emailAddress,
+                                    style: authInputStyle,
+                                    decoration: authField('you@example.com'),
+                                    validator: (v) =>
+                                        (v == null || !v.contains('@'))
+                                        ? 'Enter a valid email'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  if (_sent) ...[
+                                    const AuthMessage(
+                                      'Link sent. Check your inbox, and your spam folder too.',
+                                      good: true,
+                                    ),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  if (_error != null) ...[
+                                    AuthMessage(_error!),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  ChunkyButton(
+                                    label: _loading
+                                        ? 'Please wait...'
+                                        : 'Send reset link',
+                                    faceColor: GameColors.yellow,
+                                    edgeColor: GameColors.yellowEdge,
+                                    labelColor: GameColors.ink,
+                                    onPressed: () {
+                                      if (!_loading) _send();
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: authPurpleEdge,
+                            ),
+                            onPressed: () => context.pop(),
+                            child: const Text(
+                              'Back to log in',
+                              style: TextStyle(fontWeight: FontWeight.w900),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => context.pop(),
-                      child: const Text('Back to log in'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
