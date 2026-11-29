@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/code_snippet_card.dart';
+import '../../../../core/widgets/game_panels.dart';
+import '../../../../core/widgets/game_scene.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../domain/achievement_catalog.dart';
 
@@ -17,27 +20,52 @@ class AchievementsScreen extends ConsumerWidget {
     final done = achievementCatalog.where((a) => owned.contains(a.id)).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Achievements')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            'ACHIEVEMENTS  $done / ${achievementCatalog.length}',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.4,
-              color: AppColors.textSecondary,
-            ),
+      body: GameScene(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            children: [
+              Row(
+                children: [
+                  Material(
+                    color: GameColors.yellow,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => context.pop(),
+                      child: const SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          color: GameColors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Expanded(
+                    child: GameRibbon('Achievements', tone: GameTone.orange),
+                  ),
+                  const SizedBox(width: 44),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Center(
+                child: GamePill(
+                  'ACHIEVEMENTS  $done / ${achievementCatalog.length}',
+                ),
+              ),
+              const SizedBox(height: 16),
+              for (final a in achievementCatalog)
+                _AchievementTile(
+                  info: a,
+                  value: stats[a.stat] ?? 0,
+                  unlocked: owned.contains(a.id),
+                ),
+              const SizedBox(height: 120),
+            ],
           ),
-          const SizedBox(height: 12),
-          for (final a in achievementCatalog)
-            _AchievementTile(
-              info: a,
-              value: stats[a.stat] ?? 0,
-              unlocked: owned.contains(a.id),
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -57,86 +85,109 @@ class _AchievementTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shown = value > info.target ? info.target : value;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: unlocked
-                    ? AppColors.yellowTint
-                    : AppColors.surfaceRaised,
-                border: Border.all(
-                  color: unlocked ? AppColors.yellow : AppColors.border,
-                  width: 1.5,
-                ),
-              ),
-              child: Icon(
-                info.icon,
-                color: unlocked ? AppColors.yellowInk : AppColors.textMuted,
-              ),
+    final tone = unlocked ? GameTone.yellow : GameTone.grey;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(color: Color(0x22000000), offset: Offset(0, 4)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: tone.face,
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: [
+                BoxShadow(color: tone.edge, offset: const Offset(0, 4)),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          info.name,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                          ),
+            child: Icon(
+              info.icon,
+              size: 28,
+              color: unlocked ? GameColors.ink : Colors.white,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        info.name,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          color: GameColors.ink,
                         ),
                       ),
-                      Text(
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: unlocked
+                            ? GameTone.green.face
+                            : GameColors.yellow,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
                         unlocked ? 'Unlocked' : '+${info.rewardXp} XP',
                         style: TextStyle(
+                          fontFamily: gameMono,
                           fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: unlocked
-                              ? AppColors.greenInk
-                              : AppColors.yellowInk,
+                          fontWeight: FontWeight.w900,
+                          color: unlocked ? Colors.white : GameColors.ink,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    info.description,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
                     ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  info.description,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: GameColors.ink,
                   ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: shown / info.target,
-                      minHeight: 8,
-                      backgroundColor: AppColors.border,
-                      color: unlocked ? AppColors.green : AppColors.primary,
-                    ),
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: shown / info.target,
+                    minHeight: 10,
+                    backgroundColor: const Color(0xFFD8E4F0),
+                    color: unlocked ? GameTone.green.face : GameTone.blue.face,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$shown / ${info.target}',
-                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$shown / ${info.target}',
+                  style: const TextStyle(
+                    fontFamily: gameMono,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: GameColors.ink,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

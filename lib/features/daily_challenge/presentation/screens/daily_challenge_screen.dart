@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/code_snippet_card.dart';
+import '../../../../core/widgets/game_panels.dart';
+import '../../../../core/widgets/game_scene.dart';
+import '../../../home/presentation/widgets/game_hud.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../../rewards/domain/reward_chain.dart';
 import '../../data/daily_bonus_service.dart';
@@ -107,178 +111,182 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
       DailyBonusStatus.claimed => 'bonus collected',
     };
 
+    final Widget action = switch (status) {
+      DailyBonusStatus.locked => ChunkyButton(
+        label: 'Go win something',
+        faceColor: GameColors.yellow,
+        edgeColor: GameColors.yellowEdge,
+        labelColor: GameColors.ink,
+        onPressed: () => context.go('/home'),
+      ),
+      DailyBonusStatus.ready => ChunkyButton(
+        label: _claiming ? 'Claiming...' : 'Claim +$dailyBonusXp XP',
+        faceColor: GameColors.yellow,
+        edgeColor: GameColors.yellowEdge,
+        labelColor: GameColors.ink,
+        onPressed: () {
+          if (!_claiming) _claim();
+        },
+      ),
+      DailyBonusStatus.claimed => const ChunkyButton(
+        label: 'Completed today',
+        faceColor: Color(0xFFE9DFA8),
+        edgeColor: Color(0xFFCFC48A),
+        labelColor: GameColors.ink,
+        onPressed: _noop,
+      ),
+    };
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily challenge')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: LinearGradient(
-                colors: [AppColors.yellowTint, AppColors.surface],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              border: Border.all(
-                color: AppColors.yellow.withValues(alpha: 0.5),
-              ),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  "TODAY'S BONUS",
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.4,
-                    color: AppColors.yellowInk,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Daily bonus',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  '+$dailyBonusXp XP',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.yellowInk,
-                  ),
-                ),
-                Text(
-                  caption,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'RESETS IN',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
+      body: GameScene(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              Expanded(child: _Time(_two(_left.inHours), 'hours')),
-              const SizedBox(width: 10),
-              Expanded(child: _Time(_two(_left.inMinutes % 60), 'mins')),
-              const SizedBox(width: 10),
-              Expanded(child: _Time(_two(_left.inSeconds % 60), 'secs')),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
+              const GameHud(),
+              const SizedBox(height: 18),
+              const GameRibbon('Daily challenge', tone: GameTone.orange),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: GameColors.yellow,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.white, width: 4),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: GameColors.yellowEdge,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    const Text(
+                      "TODAY'S BONUS",
+                      style: TextStyle(
+                        fontFamily: gameMono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.4,
+                        color: GameColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Daily bonus',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        color: GameColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: GameColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      '+$dailyBonusXp XP',
+                      style: const TextStyle(
+                        fontFamily: gameMono,
+                        fontSize: 40,
+                        fontWeight: FontWeight.w900,
+                        color: GameColors.ink,
+                      ),
+                    ),
+                    Text(
+                      caption,
+                      style: const TextStyle(
+                        fontFamily: gameMono,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: GameColors.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              const GameRibbon('RESETS IN', tone: GameTone.blue),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'This week',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        '$streak day streak',
-                        style: TextStyle(
-                          color: AppColors.pinkInk,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                  GameBadge(
+                    value: _two(_left.inHours),
+                    label: 'hours',
+                    tone: GameTone.blue,
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (var i = 0; i < 7; i++)
-                        _DayDot(
-                          label: days[i],
-                          done: recent.contains(week[i]),
-                          today: i == todayIndex,
-                        ),
-                    ],
+                  GameBadge(
+                    value: _two(_left.inMinutes % 60),
+                    label: 'mins',
+                    tone: GameTone.purple,
+                  ),
+                  GameBadge(
+                    value: _two(_left.inSeconds % 60),
+                    label: 'secs',
+                    tone: GameTone.orange,
                   ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          switch (status) {
-            DailyBonusStatus.locked => FilledButton(
-              onPressed: () => context.go('/home'),
-              child: const Text('Go win something'),
-            ),
-            DailyBonusStatus.ready => FilledButton(
-              onPressed: _claiming ? null : _claim,
-              child: Text(
-                _claiming ? 'Claiming...' : 'Claim +$dailyBonusXp XP',
+              const SizedBox(height: 24),
+              GameCard(
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'This week',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            color: GameColors.ink,
+                          ),
+                        ),
+                        Text(
+                          '$streak day streak',
+                          style: const TextStyle(
+                            fontFamily: gameMono,
+                            color: Color(0xFFE8590C),
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (var i = 0; i < 7; i++)
+                          _DayDot(
+                            label: days[i],
+                            done: recent.contains(week[i]),
+                            today: i == todayIndex,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            DailyBonusStatus.claimed => const FilledButton(
-              onPressed: null,
-              child: Text('Completed today'),
-            ),
-          },
-        ],
+              const SizedBox(height: 20),
+              action,
+              const SizedBox(height: 130),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _Time extends StatelessWidget {
-  const _Time(this.value, this.label);
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.border),
-    ),
-    child: Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            color: AppColors.cyanInk,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-        ),
-      ],
-    ),
-  );
-}
+void _noop() {}
 
 class _DayDot extends StatelessWidget {
   const _DayDot({required this.label, required this.done, required this.today});
@@ -295,24 +303,26 @@ class _DayDot extends StatelessWidget {
         height: 34,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: done ? AppColors.greenTint : AppColors.surface,
+          color: done ? const Color(0xFF5DB84A) : Colors.white,
           border: Border.all(
             color: done
-                ? AppColors.green
-                : (today ? AppColors.primary : AppColors.border),
-            width: today ? 2 : 1.5,
+                ? const Color(0xFF3F8A2F)
+                : (today ? GameColors.yellowEdge : const Color(0xFFB7C7D6)),
+            width: today ? 3 : 2,
           ),
         ),
         child: done
-            ? Icon(Icons.check, size: 16, color: AppColors.greenInk)
+            ? const Icon(Icons.check, size: 18, color: Colors.white)
             : null,
       ),
       const SizedBox(height: 4),
       Text(
         label,
         style: TextStyle(
+          fontFamily: gameMono,
           fontSize: 10,
-          color: today ? AppColors.primaryLight : AppColors.textMuted,
+          fontWeight: today ? FontWeight.w900 : FontWeight.w600,
+          color: GameColors.ink,
         ),
       ),
     ],

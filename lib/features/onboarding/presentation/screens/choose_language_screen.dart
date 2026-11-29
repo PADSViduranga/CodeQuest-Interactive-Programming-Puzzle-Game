@@ -95,7 +95,7 @@ class _ChooseLanguageScreenState extends ConsumerState<ChooseLanguageScreen> {
                     crossAxisCount: 2,
                     mainAxisSpacing: 14,
                     crossAxisSpacing: 14,
-                    childAspectRatio: 1.25,
+                    childAspectRatio: 1.7,
                     children: [
                       for (final l in languageOptions)
                         _LanguageCard(
@@ -189,6 +189,7 @@ class _LanguageCard extends StatelessWidget {
                 child: Text(
                   option.short,
                   style: const TextStyle(
+                    fontFamily: 'monospace',
                     fontWeight: FontWeight.w900,
                     color: GameColors.ink,
                   ),

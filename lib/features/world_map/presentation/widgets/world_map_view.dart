@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/game_motion.dart';
 import '../../../../core/widgets/game_scene.dart';
 import '../../domain/stage.dart';
 import '../providers/world_provider.dart';
@@ -22,7 +23,7 @@ class WorldMapView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stages = ref.watch(stagesProvider).value;
     if (stages == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const GameLoader();
     }
     return LayoutBuilder(
       builder: (context, c) {

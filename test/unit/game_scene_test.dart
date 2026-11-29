@@ -1,11 +1,13 @@
 import 'package:codequest/core/theme/app_colors.dart';
 import 'package:codequest/core/widgets/chunky_button.dart';
+import 'package:codequest/core/widgets/code_snippet_card.dart';
 import 'package:codequest/core/widgets/game_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   tearDown(() => AppColors.isDark = true);
+  codeCardTest();
 
   testWidgets('GameScene shows its child in dark and light mode', (
     tester,
@@ -37,5 +39,23 @@ void main() {
     );
     await tester.tap(find.text('PLAY'));
     expect(taps, 1);
+  });
+}
+
+void codeCardTest() {
+  testWidgets('CodeSnippetCard shows its file name', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: CodeSnippetCard(
+            fileName: 'quest.py',
+            lines: [
+              [CodeSpan('x = 1', CodeColors.plain)],
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('quest.py'), findsOneWidget);
   });
 }

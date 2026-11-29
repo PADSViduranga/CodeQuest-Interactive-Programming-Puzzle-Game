@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/code_snippet_card.dart';
+import '../../../../core/widgets/game_panels.dart';
 import '../../../../core/widgets/game_scene.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../../profile/presentation/widgets/avatar_circle.dart';
+import '../widgets/game_hud.dart';
 
-/// The page after login, styled like Farm Flip: sky and hills, a big title, a
-/// chunky yellow Play button and yellow tiles for profile, rankings, progress.
+/// The page after login: the game HUD, the title, a big Play button that leads
+/// to language selection, and round buttons for profile, rankings, progress.
 class StartScreen extends ConsumerWidget {
   const StartScreen({super.key});
 
@@ -24,63 +27,72 @@ class StartScreen extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: [
-                        AvatarCircle(
-                          avatarId: profile?.avatarId ?? 'mito_1',
-                          size: 46,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Hi, ${profile?.displayName ?? 'Player'}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: GameColors.ink,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              Text(
-                                'Level ${profile?.level ?? 1} · '
-                                '${profile?.currentStreak ?? 0}-day streak',
-                                style: const TextStyle(
-                                  color: GameColors.ink,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                  const GameHud(),
+                  const SizedBox(height: 18),
+                  Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: GameColors.yellow.withValues(alpha: 0.8),
+                            blurRadius: 22,
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      child: AvatarCircle(
+                        avatarId: profile?.avatarId ?? 'mito_1',
+                        size: 84,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 36),
-                  const _Title('CODEQUEST'),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Solve puzzles.\nLearn to code!',
+                  Text(
+                    'Hi, ${profile?.displayName ?? 'Player'}',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
                       color: GameColors.ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  Text(
+                    'Level ${profile?.level ?? 1} · '
+                    '${profile?.currentStreak ?? 0}-day streak',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: gameMono,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: GameColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const _Title('CODEQUEST'),
+                  const SizedBox(height: 14),
+                  const CodeSnippetCard(
+                    fileName: 'quest.py',
+                    typing: true,
+                    lines: [
+                      [
+                        CodeSpan('def ', CodeColors.keyword),
+                        CodeSpan('play', CodeColors.func),
+                        CodeSpan('():', CodeColors.plain),
+                      ],
+                      [
+                        CodeSpan('    print', CodeColors.func),
+                        CodeSpan('(', CodeColors.plain),
+                        CodeSpan('"Level up!"', CodeColors.string),
+                        CodeSpan(')', CodeColors.plain),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 22),
                   ChunkyButton(
                     label: 'PLAY',
                     large: true,
@@ -89,35 +101,32 @@ class StartScreen extends ConsumerWidget {
                     labelColor: GameColors.ink,
                     onPressed: () => context.go(AppRoutes.chooseLanguage),
                   ),
-                  const SizedBox(height: 28),
-                  Row(
+                  const SizedBox(height: 26),
+                  Wrap(
+                    alignment: WrapAlignment.spaceEvenly,
+                    runSpacing: 18,
                     children: [
-                      Expanded(
-                        child: _Tile(
-                          icon: Icons.person_rounded,
-                          label: 'Profile',
-                          onTap: () => context.go(AppRoutes.profile),
-                        ),
+                      GameIconButton(
+                        icon: Icons.person_rounded,
+                        label: 'Profile',
+                        tone: GameTone.purple,
+                        onTap: () => context.go(AppRoutes.profile),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _Tile(
-                          icon: Icons.emoji_events_rounded,
-                          label: 'Rankings',
-                          onTap: () => context.go(AppRoutes.leaderboard),
-                        ),
+                      GameIconButton(
+                        icon: Icons.emoji_events_rounded,
+                        label: 'Rankings',
+                        tone: GameTone.orange,
+                        onTap: () => context.go(AppRoutes.leaderboard),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _Tile(
-                          icon: Icons.bar_chart_rounded,
-                          label: 'Progress',
-                          onTap: () => context.go(AppRoutes.progress),
-                        ),
+                      GameIconButton(
+                        icon: Icons.bar_chart_rounded,
+                        label: 'Progress',
+                        tone: GameTone.blue,
+                        onTap: () => context.go(AppRoutes.progress),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 150),
+                  const SizedBox(height: 140),
                 ],
               ),
             ),
@@ -160,52 +169,6 @@ class _Title extends StatelessWidget {
           ),
           Text(text, style: style(color: GameColors.title)),
         ],
-      ),
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: GameColors.yellow,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(color: GameColors.yellowEdge, offset: Offset(0, 5)),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: GameColors.cream, size: 38),
-                const SizedBox(height: 8),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: GameColors.ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

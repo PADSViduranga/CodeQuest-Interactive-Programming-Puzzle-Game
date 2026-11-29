@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../../../../core/theme/app_colors.dart';
-
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/game_scene.dart';
 import '../../../auth/presentation/widgets/guest_time_limit_guard.dart';
 import '../../../profile/presentation/widgets/profile_sync.dart';
 
@@ -20,41 +18,62 @@ class MainShell extends StatelessWidget {
       child: GuestTimeLimitGuard(
         child: Scaffold(
           body: navigationShell,
-          bottomNavigationBar: NavigationBar(
-            backgroundColor: AppColors.surface,
-            indicatorColor: AppColors.primary,
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: (i) => navigationShell.goBranch(
-              i,
-              initialLocation: i == navigationShell.currentIndex,
+          bottomNavigationBar: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              backgroundColor: GameColors.yellow,
+              indicatorColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              iconTheme: WidgetStateProperty.resolveWith(
+                (states) => IconThemeData(
+                  color: states.contains(WidgetState.selected)
+                      ? GameColors.ink
+                      : GameColors.ink.withValues(alpha: 0.65),
+                ),
+              ),
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (states) => TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: states.contains(WidgetState.selected)
+                      ? GameColors.ink
+                      : GameColors.ink.withValues(alpha: 0.65),
+                ),
+              ),
             ),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.map_outlined),
-                selectedIcon: Icon(Icons.map),
-                label: 'Map',
+            child: NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              onDestinationSelected: (i) => navigationShell.goBranch(
+                i,
+                initialLocation: i == navigationShell.currentIndex,
               ),
-              NavigationDestination(
-                icon: Icon(Icons.calendar_today_outlined),
-                selectedIcon: Icon(Icons.calendar_today),
-                label: 'Daily',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.emoji_events_outlined),
-                selectedIcon: Icon(Icons.emoji_events),
-                label: 'Ranks',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.bar_chart_outlined),
-                selectedIcon: Icon(Icons.bar_chart),
-                label: 'Progress',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'Profile',
-              ),
-            ],
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.map_outlined),
+                  selectedIcon: Icon(Icons.map),
+                  label: 'Map',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.calendar_today_outlined),
+                  selectedIcon: Icon(Icons.calendar_today),
+                  label: 'Daily',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.emoji_events_outlined),
+                  selectedIcon: Icon(Icons.emoji_events),
+                  label: 'Ranks',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.bar_chart_outlined),
+                  selectedIcon: Icon(Icons.bar_chart),
+                  label: 'Progress',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: 'Profile',
+                ),
+              ],
+            ),
           ),
         ),
       ),
