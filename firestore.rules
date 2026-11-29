@@ -63,6 +63,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Puzzles (without answers). Signed-in players can read them. The answers
+    // live in puzzleSecrets, which no client can read.
+    match /puzzles/{puzzleId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // Everything else is closed until a later branch opens it on purpose.
     match /{document=**} {
       allow read, write: if false;

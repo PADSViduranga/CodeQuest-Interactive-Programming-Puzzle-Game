@@ -1,6 +1,12 @@
 class AppRoutes {
   AppRoutes._();
 
+  // Start-up
+  static const splash = '/splash';
+  static const getReady = '/get-ready';
+  static const opening = '/opening/:kind';
+  static String openingPath(String kind) => '/opening/$kind';
+
   // Auth
   static const welcome = '/welcome';
   static const login = '/login';

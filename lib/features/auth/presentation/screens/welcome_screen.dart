@@ -1,3 +1,5 @@
+import '../../../../core/widgets/splash_overlay.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -77,7 +79,11 @@ class WelcomeScreen extends StatelessWidget {
                             edgeColor: GameColors.yellowEdge,
                             labelColor: GameColors.ink,
                             large: true,
-                            onPressed: () => context.push('/register'),
+                            onPressed: () => runWithSplash(
+                              context,
+                              SplashKind.register,
+                              () => context.push('/register'),
+                            ),
                           ),
                           const SizedBox(height: 14),
                           ChunkyButton(
@@ -85,7 +91,11 @@ class WelcomeScreen extends StatelessWidget {
                             faceColor: const Color(0xFF8E6BD9),
                             edgeColor: const Color(0xFF5E3FB0),
                             labelColor: Colors.white,
-                            onPressed: () => context.push('/login'),
+                            onPressed: () => runWithSplash(
+                              context,
+                              SplashKind.login,
+                              () => context.push('/login'),
+                            ),
                           ),
                         ],
                       ),

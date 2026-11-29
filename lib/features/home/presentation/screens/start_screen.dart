@@ -99,7 +99,7 @@ class StartScreen extends ConsumerWidget {
                     faceColor: GameColors.yellow,
                     edgeColor: GameColors.yellowEdge,
                     labelColor: GameColors.ink,
-                    onPressed: () => context.go(AppRoutes.chooseLanguage),
+                    onPressed: () => context.go(AppRoutes.getReady),
                   ),
                   const SizedBox(height: 26),
                   Wrap(
@@ -110,19 +110,22 @@ class StartScreen extends ConsumerWidget {
                         icon: Icons.person_rounded,
                         label: 'Profile',
                         tone: GameTone.purple,
-                        onTap: () => context.go(AppRoutes.profile),
+                        onTap: () =>
+                            context.go(AppRoutes.openingPath('profile')),
                       ),
                       GameIconButton(
                         icon: Icons.emoji_events_rounded,
                         label: 'Rankings',
                         tone: GameTone.orange,
-                        onTap: () => context.go(AppRoutes.leaderboard),
+                        onTap: () =>
+                            context.go(AppRoutes.openingPath('rankings')),
                       ),
                       GameIconButton(
                         icon: Icons.bar_chart_rounded,
                         label: 'Progress',
                         tone: GameTone.blue,
-                        onTap: () => context.go(AppRoutes.progress),
+                        onTap: () =>
+                            context.go(AppRoutes.openingPath('progress')),
                       ),
                     ],
                   ),

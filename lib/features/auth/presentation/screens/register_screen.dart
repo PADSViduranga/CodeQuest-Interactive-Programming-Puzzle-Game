@@ -1,3 +1,5 @@
+import '../../../../core/widgets/splash_overlay.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -207,7 +209,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     edgeColor: GameColors.yellowEdge,
                                     labelColor: GameColors.ink,
                                     onPressed: () {
-                                      if (!_loading) _submit();
+                                      runWithSplash(
+                                        context,
+                                        SplashKind.register,
+                                        () {
+                                          if (!_loading) _submit();
+                                        },
+                                      );
                                     },
                                   ),
                                 ],

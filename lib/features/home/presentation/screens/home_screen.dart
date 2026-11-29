@@ -1,3 +1,5 @@
+import '../../../../core/widgets/splash_overlay.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +45,11 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         child: InkWell(
                           customBorder: const CircleBorder(),
-                          onTap: () => context.go(AppRoutes.start),
+                          onTap: () => runWithSplash(
+                            context,
+                            SplashKind.home,
+                            () => context.go(AppRoutes.start),
+                          ),
                           child: const SizedBox(
                             width: 46,
                             height: 46,
@@ -81,7 +87,11 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     IconButton(
                       tooltip: 'Mini-games',
-                      onPressed: () => context.push('/minigames'),
+                      onPressed: () => runWithSplash(
+                        context,
+                        SplashKind.minigames,
+                        () => context.push('/minigames'),
+                      ),
                       icon: const Icon(Icons.sports_esports_rounded),
                       color: GameColors.ink,
                     ),

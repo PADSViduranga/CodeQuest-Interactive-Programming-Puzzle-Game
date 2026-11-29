@@ -8,6 +8,9 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
+import '../../features/splash/presentation/screens/get_ready_screen.dart';
+import '../../features/splash/presentation/screens/section_splash_screen.dart';
+import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/daily_challenge/presentation/screens/daily_challenge_screen.dart';
@@ -51,9 +54,16 @@ final routerProvider = Provider<GoRouter>((ref) {
   const setupPages = {AppRoutes.chooseLanguage, AppRoutes.chooseLevel};
 
   return GoRouter(
-    initialLocation: AppRoutes.welcome,
+    initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
+      // The splash page decides by itself when to leave.
+      if (state.matchedLocation == AppRoutes.splash ||
+          state.matchedLocation == AppRoutes.getReady ||
+          state.matchedLocation.startsWith('/opening/')) {
+        return null;
+      }
+
       final auth = ref.read(authStateProvider);
       if (auth.isLoading) return null;
 
@@ -83,16 +93,27 @@ final routerProvider = Provider<GoRouter>((ref) {
           location != AppRoutes.start &&
           location != AppRoutes.profile &&
           location != AppRoutes.leaderboard &&
-          location != AppRoutes.progress) {
+          location != AppRoutes.progress &&
+          location != AppRoutes.daily) {
         return AppRoutes.chooseLanguage;
       }
       if (!needsSetup && onSetupPage) return AppRoutes.home;
       return null;
     },
     routes: [
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
         path: AppRoutes.welcome,
         builder: (_, _) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.getReady,
+        builder: (_, _) => const GetReadyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.opening,
+        builder: (_, state) =>
+            SectionSplashScreen(kind: state.pathParameters['kind'] ?? ''),
       ),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(

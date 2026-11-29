@@ -69,3 +69,4 @@ google-services.json.bak
 key.properties
 *.jks
 *.keystore
+functions/admin.local.json

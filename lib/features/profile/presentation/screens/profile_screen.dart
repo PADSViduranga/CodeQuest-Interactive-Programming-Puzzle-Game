@@ -1,3 +1,5 @@
+import '../../../../core/widgets/splash_overlay.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -114,19 +116,31 @@ class ProfileScreen extends ConsumerWidget {
                     caption:
                         '${profile?.achievements.length ?? 0} / ${achievementCatalog.length} unlocked',
                     tone: GameTone.orange,
-                    onTap: () => context.push('/achievements'),
+                    onTap: () => runWithSplash(
+                      context,
+                      SplashKind.achievements,
+                      () => context.push('/achievements'),
+                    ),
                   ),
                   GameIconButton(
                     icon: Icons.edit_rounded,
                     label: 'Edit profile',
                     tone: GameTone.blue,
-                    onTap: () => context.push('/edit-profile'),
+                    onTap: () => runWithSplash(
+                      context,
+                      SplashKind.editProfile,
+                      () => context.push('/edit-profile'),
+                    ),
                   ),
                   GameIconButton(
                     icon: Icons.settings_rounded,
                     label: 'Settings',
                     tone: GameTone.purple,
-                    onTap: () => context.push('/settings'),
+                    onTap: () => runWithSplash(
+                      context,
+                      SplashKind.settings,
+                      () => context.push('/settings'),
+                    ),
                   ),
                   Consumer(
                     builder: (context, ref, _) {
@@ -147,7 +161,11 @@ class ProfileScreen extends ConsumerWidget {
                     icon: Icons.logout_rounded,
                     label: 'Log out',
                     tone: GameTone.red,
-                    onTap: () => ref.read(authRepositoryProvider).signOut(),
+                    onTap: () => runWithSplash(
+                      context,
+                      SplashKind.logout,
+                      () => ref.read(authRepositoryProvider).signOut(),
+                    ),
                   ),
                 ],
               ),

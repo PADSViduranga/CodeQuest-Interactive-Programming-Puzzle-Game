@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/game_scene.dart';
+import '../../../../core/widgets/splash_overlay.dart';
 import '../../../auth/presentation/widgets/guest_time_limit_guard.dart';
 import '../../../profile/presentation/widgets/profile_sync.dart';
 
@@ -42,10 +43,24 @@ class MainShell extends StatelessWidget {
             ),
             child: NavigationBar(
               selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: (i) => navigationShell.goBranch(
-                i,
-                initialLocation: i == navigationShell.currentIndex,
-              ),
+              onDestinationSelected: (i) {
+                void go() => navigationShell.goBranch(
+                  i,
+                  initialLocation: i == navigationShell.currentIndex,
+                );
+                if (i == navigationShell.currentIndex) {
+                  go();
+                  return;
+                }
+                const kinds = [
+                  SplashKind.map,
+                  SplashKind.daily,
+                  SplashKind.ranks,
+                  SplashKind.progress,
+                  SplashKind.profile,
+                ];
+                runWithSplash(context, kinds[i], go);
+              },
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.map_outlined),

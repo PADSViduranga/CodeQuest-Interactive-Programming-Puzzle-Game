@@ -1,3 +1,8 @@
+import 'package:go_router/go_router.dart';
+
+import '../core/router/app_routes.dart';
+import '../core/widgets/splash_overlay.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -260,11 +265,18 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
         ),
       ),
       const SizedBox(width: 10),
-      _round(
-        const Icon(Icons.person, color: Colors.white),
-        _orange,
-        _orangeEdge,
-        46,
+      GestureDetector(
+        onTap: () => runWithSplash(
+          context,
+          SplashKind.profile,
+          () => context.go(AppRoutes.profile),
+        ),
+        child: _round(
+          const Icon(Icons.person, color: Colors.white),
+          _orange,
+          _orangeEdge,
+          46,
+        ),
       ),
     ],
   );
@@ -721,10 +733,13 @@ class _GameHomeScreenState extends ConsumerState<GameHomeScreen> {
   }
 
   void _openGame(GameDefinition game) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => GameModuleAdapter.buildGameScreen(game),
-      ),
-    );
+    runWithSplash(context, SplashKind.play, () {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GameModuleAdapter.buildGameScreen(game),
+        ),
+      );
+    });
   }
 }

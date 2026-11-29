@@ -1,3 +1,5 @@
+import '../../../../core/widgets/splash_overlay.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -232,7 +234,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               edgeColor: GameColors.yellowEdge,
                               labelColor: GameColors.ink,
                               onPressed: () {
-                                if (!_loading) _login();
+                                runWithSplash(context, SplashKind.login, () {
+                                  if (!_loading) _login();
+                                });
                               },
                             ),
                             const SizedBox(height: 14),
@@ -284,7 +288,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           onPressed: _loading
                               ? null
-                              : () => context.push('/register'),
+                              : () => runWithSplash(
+                                  context,
+                                  SplashKind.register,
+                                  () => context.push('/register'),
+                                ),
                           child: const Text(
                             'Create account',
                             style: TextStyle(fontWeight: FontWeight.w900),

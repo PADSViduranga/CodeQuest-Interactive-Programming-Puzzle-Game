@@ -8,7 +8,7 @@ import '../../modules/registry.dart';
 final gameFactoryProvider = Provider<GameFactory>((ref) => buildGameFactory());
 
 final puzzleRepositoryProvider = Provider<PuzzleRepository>(
-  (ref) => SamplePuzzleRepository(),
+  (ref) => FirestorePuzzleRepository(SamplePuzzleRepository()),
 );
 
 final stagePuzzlesProvider = FutureProvider.family<List<Puzzle>, String>((

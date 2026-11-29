@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../core/firebase/emulator.dart';
 import '../core/game_type.dart';
 import '../domain/puzzle.dart';
@@ -169,5 +171,33 @@ class SamplePuzzleRepository implements PuzzleRepository {
         ),
       ],
     ];
+  }
+}
+
+/// Loads a stage's puzzles from Firestore. If the stage has none yet (or the
+/// read fails), it uses the fallback so a stage is never empty.
+class FirestorePuzzleRepository implements PuzzleRepository {
+  FirestorePuzzleRepository(this._fallback);
+
+  final PuzzleRepository _fallback;
+
+  @override
+  Future<List<Puzzle>> puzzlesForStage(String stageId) async {
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('puzzles')
+          .where('stageId', isEqualTo: stageId)
+          .get();
+      final docs = snap.docs.toList()
+        ..sort(
+          (a, b) => ((a.data()['order'] as num?) ?? 0).compareTo(
+            (b.data()['order'] as num?) ?? 0,
+          ),
+        );
+      if (docs.isEmpty) return _fallback.puzzlesForStage(stageId);
+      return [for (final d in docs) Puzzle.fromMap(d.id, d.data())];
+    } catch (_) {
+      return _fallback.puzzlesForStage(stageId);
+    }
   }
 }

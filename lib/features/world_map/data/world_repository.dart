@@ -9,9 +9,23 @@ class WorldRepository {
 
   final FirebaseFirestore _db;
 
-  Future<List<Stage>> loadStages() async {
-    final snap = await _db.collection('stages').orderBy('order').get();
-    return [for (final d in snap.docs) Stage.fromMap(d.id, d.data())];
+  /// Stages for one language and level. With no language or level it loads
+  /// every stage, as before.
+  Future<List<Stage>> loadStages({String? language, String? level}) async {
+    Query<Map<String, dynamic>> query = _db.collection('stages');
+    if (language != null && level != null) {
+      query = query
+          .where('language', isEqualTo: language)
+          .where('level', isEqualTo: level);
+    }
+    final snap = await query.get();
+    final docs = snap.docs.toList()
+      ..sort(
+        (a, b) => ((a.data()['order'] as num?) ?? 0).compareTo(
+          (b.data()['order'] as num?) ?? 0,
+        ),
+      );
+    return [for (final d in docs) Stage.fromMap(d.id, d.data())];
   }
 
   Future<Lesson?> loadLesson(String stageId) async {
