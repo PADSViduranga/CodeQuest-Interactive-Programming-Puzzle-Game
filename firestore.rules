@@ -1,0 +1,78 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Player profile. The client may create a fresh one and edit a few
+    // safe fields. XP, level and streaks can only be changed by the server.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && request.resource.data.totalXp == 0
+        && request.resource.data.level == 1
+        && request.resource.data.currentStreak == 0
+        && (!('longestStreak' in request.resource.data)
+          || request.resource.data.longestStreak == 0)
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'isGuest', 'avatarId', 'selectedLanguage',
+          'selectedLevel', 'totalXp', 'level', 'currentStreak',
+          'longestStreak', 'createdAt', 'lastActiveAt', 'settings'
+        ]);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'isGuest', 'avatarId', 'selectedLanguage',
+          'selectedLevel', 'settings', 'lastActiveAt'
+        ]);
+
+      allow delete: if isOwner(uid);
+    }
+
+    // Admins: a document here marks a player as an admin. A player can only
+    // see their own entry; nobody can write it from the app (the server and
+    // the make_admin script do).
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // Public leaderboard: name, avatar, XP and level only. Signed-in players
+    // can read it; only the server writes it.
+    match /leaderboard/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // The world: stages and lessons. Signed-in players can read them.
+    // Nobody can change them from the app.
+    match /stages/{stageId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /lessons/{stageId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Puzzles (without answers). Signed-in players can read them. The answers
+    // live in puzzleSecrets, which no client can read.
+    match /puzzles/{puzzleId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Everything else is closed until a later branch opens it on purpose.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
