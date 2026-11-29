@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/game_motion.dart';
+import '../../../../core/widgets/game_scene.dart';
 import '../../core/game_module.dart';
 import '../../../rewards/domain/earned_achievement.dart';
 import '../../../rewards/domain/earned_badge.dart';
@@ -13,6 +15,15 @@ import '../../domain/answer_result.dart';
 import '../../domain/puzzle.dart';
 import '../providers/game_session_provider.dart';
 import '../providers/games_providers.dart';
+
+const _grey = Color(0xFF5B6B7B);
+const _green = Color(0xFF5DB84A);
+const _greenEdge = Color(0xFF3F8A2F);
+const _red = Color(0xFFE5484D);
+const _redEdge = Color(0xFFA82A30);
+const _blue = Color(0xFF2F9BD6);
+const _blueEdge = Color(0xFF1E6FA0);
+const _orange = Color(0xFFFF9F43);
 
 /// The frame around every game: close button, lives, progress, timer,
 /// combo, hints and the feedback sheet. A game only draws its puzzle.
@@ -107,10 +118,27 @@ class _GamePlayScreenState extends ConsumerState<GamePlayScreen> {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          title: const Text('Out of lives'),
-          content: const Text('Take a breather and try the stage again.'),
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text(
+            'Out of lives',
+            style: TextStyle(
+              color: GameColors.ink,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          content: const Text(
+            'Take a breather and try the stage again.',
+            style: TextStyle(color: _grey, fontWeight: FontWeight.w700),
+          ),
           actions: [
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: GameColors.yellow,
+                foregroundColor: GameColors.ink,
+              ),
               onPressed: () => Navigator.of(context).pop(),
               child: const Text('Back to map'),
             ),
@@ -151,14 +179,15 @@ class _GamePlayScreenState extends ConsumerState<GamePlayScreen> {
   }
 
   Future<void> _showFeedback(AnswerResult r) {
-    final color = r.correct ? AppColors.green : AppColors.danger;
+    final face = r.correct ? _green : _red;
+    final edge = r.correct ? _greenEdge : _redEdge;
     return showModalBottomSheet<void>(
       context: context,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: r.correct ? AppColors.greenTint : AppColors.dangerTint,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (sheetContext) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
@@ -170,25 +199,35 @@ class _GamePlayScreenState extends ConsumerState<GamePlayScreen> {
               children: [
                 Icon(
                   r.correct ? Icons.check_circle : Icons.cancel,
-                  color: color,
-                  size: 28,
+                  color: face,
+                  size: 32,
                 ),
                 const SizedBox(width: 10),
                 Text(
                   r.correct ? 'Correct!' : 'Not quite',
                   style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: color,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: edge,
                   ),
                 ),
                 const Spacer(),
                 if (r.correct)
-                  Text(
-                    '+${r.xpAwarded} XP',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.yellowInk,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: GameColors.yellow,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '+${r.xpAwarded} XP',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        color: GameColors.ink,
+                      ),
                     ),
                   ),
               ],
@@ -197,14 +236,20 @@ class _GamePlayScreenState extends ConsumerState<GamePlayScreen> {
               const SizedBox(height: 10),
               Text(
                 r.explanation!,
-                style: TextStyle(color: AppColors.textSecondary),
+                style: const TextStyle(
+                  color: _grey,
+                  fontWeight: FontWeight.w700,
+                  height: 1.4,
+                ),
               ),
             ],
             const SizedBox(height: 18),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: color),
+            ChunkyButton(
+              label: 'Continue',
+              faceColor: face,
+              edgeColor: edge,
+              labelColor: Colors.white,
               onPressed: () => Navigator.of(sheetContext).pop(),
-              child: const Text('Continue'),
             ),
           ],
         ),
@@ -232,14 +277,27 @@ class _GamePlayScreenState extends ConsumerState<GamePlayScreen> {
     final quit = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Quit this stage?'),
-        content: const Text('Your progress in this stage will be lost.'),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Quit this stage?',
+          style: TextStyle(color: GameColors.ink, fontWeight: FontWeight.w900),
+        ),
+        content: const Text(
+          'Your progress in this stage will be lost.',
+          style: TextStyle(color: _grey, fontWeight: FontWeight.w700),
+        ),
         actions: [
-          TextButton(
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: GameColors.yellow,
+              foregroundColor: GameColors.ink,
+            ),
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Keep playing'),
           ),
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: _redEdge),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Quit'),
           ),
@@ -252,104 +310,163 @@ class _GamePlayScreenState extends ConsumerState<GamePlayScreen> {
   String _mmss(Duration d) =>
       '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
+  Widget _message(String text) => Container(
+    margin: const EdgeInsets.all(24),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        color: GameColors.ink,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final puzzlesAsync = ref.watch(stagePuzzlesProvider(widget.stageId));
     final session = ref.watch(gameSessionProvider);
 
     return Scaffold(
-      body: SafeArea(
-        child: puzzlesAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Could not load puzzles: $e')),
-          data: (puzzles) {
-            if (puzzles.isEmpty) {
-              return const Center(child: Text('No puzzles in this stage yet.'));
-            }
-            final puzzle = puzzles[_index];
-            final module = ref.read(gameFactoryProvider).moduleFor(puzzle.type);
-            final args = GameModuleArgs(
-              puzzle: puzzle,
-              session: session,
-              submit: (answer) => _submit(puzzle, puzzles.length, answer),
-              requestHint: () => _hint(puzzle),
-            );
+      body: GameScene(
+        child: SafeArea(
+          child: puzzlesAsync.when(
+            loading: () => Center(child: GameLoader()),
+            error: (e, _) =>
+                Center(child: _message('Could not load puzzles: $e')),
+            data: (puzzles) {
+              if (puzzles.isEmpty) {
+                return Center(child: _message('No puzzles in this stage yet.'));
+              }
+              final puzzle = puzzles[_index];
+              final module = ref
+                  .read(gameFactoryProvider)
+                  .moduleFor(puzzle.type);
+              final args = GameModuleArgs(
+                puzzle: puzzle,
+                session: session,
+                submit: (answer) => _submit(puzzle, puzzles.length, answer),
+                requestHint: () => _hint(puzzle),
+              );
 
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: _confirmQuit,
-                      ),
-                      for (var i = 0; i < 3; i++)
-                        Icon(
-                          i < session.livesLeft
-                              ? Icons.favorite
-                              : Icons.favorite_border,
-                          size: 20,
-                          color: i < session.livesLeft
-                              ? AppColors.pink
-                              : AppColors.textMuted,
-                        ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: LinearProgressIndicator(
-                            value: _index / puzzles.length,
-                            minHeight: 7,
-                            color: AppColors.primary,
-                            backgroundColor: AppColors.border,
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: _confirmQuit,
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x33000000),
+                                  offset: Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              color: GameColors.ink,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      _Pill(
-                        icon: Icons.timer_outlined,
-                        text: _mmss(session.elapsed),
-                        color: AppColors.cyan,
-                      ),
-                      if (session.comboCount > 1) ...[
-                        const SizedBox(width: 6),
-                        _Pill(
-                          icon: Icons.bolt,
-                          text: 'x${session.comboCount}',
-                          color: AppColors.yellow,
+                        const SizedBox(width: 10),
+                        for (var i = 0; i < 3; i++)
+                          Icon(
+                            i < session.livesLeft
+                                ? Icons.favorite
+                                : Icons.favorite_border,
+                            size: 24,
+                            color: i < session.livesLeft
+                                ? const Color(0xFFFF4D6D)
+                                : Colors.white,
+                          ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: LinearProgressIndicator(
+                              value: _index / puzzles.length,
+                              minHeight: 12,
+                              color: const Color(0xFFFFB400),
+                              backgroundColor: Colors.white,
+                            ),
+                          ),
                         ),
+                        const SizedBox(width: 12),
+                        _Pill(
+                          icon: Icons.timer_outlined,
+                          text: _mmss(session.elapsed),
+                          color: _blue,
+                        ),
+                        if (session.comboCount > 1) ...[
+                          const SizedBox(width: 6),
+                          _Pill(
+                            icon: Icons.bolt,
+                            text: 'x${session.comboCount}',
+                            color: _orange,
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: IgnorePointer(
-                        ignoring: false,
-                        child: module.build(context, args),
+                    ),
+                    const SizedBox(height: 14),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1B2735),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: Colors.white, width: 3),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                blurRadius: 12,
+                                offset: Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: DefaultTextStyle.merge(
+                            style: const TextStyle(color: Colors.white),
+                            child: IgnorePointer(
+                              ignoring: false,
+                              child: module.build(context, args),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _locked ? null : args.requestHint,
-                          icon: const Icon(Icons.lightbulb_outline, size: 18),
-                          label: Text(
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ChunkyButton(
+                        label:
                             'Hint (${puzzle.maxHints - session.hintsUsed} left)',
-                          ),
-                        ),
+                        faceColor: _blue,
+                        edgeColor: _blueEdge,
+                        labelColor: Colors.white,
+                        onPressed: () {
+                          if (!_locked) args.requestHint();
+                        },
                       ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -365,23 +482,23 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.14),
+      color: color,
       borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: color.withValues(alpha: 0.5)),
+      border: Border.all(color: Colors.white, width: 2),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: color),
+        Icon(icon, size: 14, color: Colors.white),
         const SizedBox(width: 3),
         Text(
           text,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: color,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
           ),
         ),
       ],
