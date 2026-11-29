@@ -1,3 +1,4 @@
+import 'package:codequest/core/router/app_routes.dart';
 import 'package:codequest/core/theme/app_theme.dart';
 import 'package:codequest/features/home/presentation/screens/start_screen.dart';
 import 'package:codequest/features/profile/domain/player_profile.dart';
@@ -21,21 +22,21 @@ Future<void> show(WidgetTester tester) async {
   await tester.binding.setSurfaceSize(const Size(800, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final router = GoRouter(
-    initialLocation: '/start',
+    initialLocation: AppRoutes.start,
     routes: [
-      GoRoute(path: '/start', builder: (_, _) => const StartScreen()),
       GoRoute(
-        path: '/choose-language',
-        builder: (_, _) => const Text('LANGUAGE PAGE'),
-      ),
-      GoRoute(path: '/profile', builder: (_, _) => const Text('PROFILE PAGE')),
-      GoRoute(
-        path: '/leaderboard',
-        builder: (_, _) => const Text('RANKINGS PAGE'),
+        path: AppRoutes.start,
+        builder: (_, _) => const StartScreen(),
       ),
       GoRoute(
-        path: '/progress',
-        builder: (_, _) => const Text('PROGRESS PAGE'),
+        path: AppRoutes.getReady,
+        builder: (_, _) => const Text('GET READY PAGE'),
+      ),
+      GoRoute(
+        path: AppRoutes.opening,
+        builder: (_, state) => Text(
+          '${state.pathParameters['kind']!.toUpperCase()} OPENING PAGE',
+        ),
       ),
     ],
   );
@@ -64,21 +65,21 @@ void main() {
     expect(find.text('Progress'), findsOneWidget);
   });
 
-  testWidgets('Play goes to language selection', (tester) async {
+  testWidgets('Play opens the get-ready transition', (tester) async {
     await show(tester);
 
     await tester.tap(find.text('PLAY'));
     await tester.pumpAndSettle();
 
-    expect(find.text('LANGUAGE PAGE'), findsOneWidget);
+    expect(find.text('GET READY PAGE'), findsOneWidget);
   });
 
   for (final c in const [
-    ('Profile', 'PROFILE PAGE'),
-    ('Rankings', 'RANKINGS PAGE'),
-    ('Progress', 'PROGRESS PAGE'),
+    ('Profile', 'PROFILE OPENING PAGE'),
+    ('Rankings', 'RANKINGS OPENING PAGE'),
+    ('Progress', 'PROGRESS OPENING PAGE'),
   ]) {
-    testWidgets('${c.$1} opens its page', (tester) async {
+    testWidgets('${c.$1} opens its transition', (tester) async {
       await show(tester);
 
       await tester.tap(find.text(c.$1));
