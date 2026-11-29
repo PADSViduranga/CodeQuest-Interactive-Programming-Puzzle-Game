@@ -194,10 +194,12 @@ class FirestorePuzzleRepository implements PuzzleRepository {
             (b.data()['order'] as num?) ?? 0,
           ),
         );
-      if (docs.isEmpty) return _fallback.puzzlesForStage(stageId);
-      return [for (final d in docs) Puzzle.fromMap(d.id, d.data())];
+      if (docs.isNotEmpty) {
+        return [for (final d in docs) Puzzle.fromMap(d.id, d.data())];
+      }
     } catch (_) {
       return _fallback.puzzlesForStage(stageId);
     }
+    return _fallback.puzzlesForStage(stageId);
   }
 }
