@@ -3,10 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/game_scene.dart';
 import '../../../../core/widgets/mito_logo.dart';
 import '../../../../core/widgets/mode_toggle_button.dart';
+
+const _outline = [
+  Shadow(offset: Offset(-2, -2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(2, -2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(-2, 2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(2, 3), color: GameColors.titleOutline),
+];
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -14,64 +21,82 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+      body: GameScene(
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.all(28),
                     children: [
-                      const _PopIn(
-                        duration: Duration(milliseconds: 1000),
-                        curve: Interval(0.5, 1.0, curve: Curves.easeOutBack),
-                        child: _SpeechBubble('Ready to code?'),
-                      ),
-                      const SizedBox(height: 4),
-                      const _PopIn(
-                        duration: Duration(milliseconds: 800),
-                        curve: Curves.elasticOut,
-                        child: MitoLogo(size: 150, animate: true),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'CodeQuest',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Solve puzzles, win XP and learn to code with Mito.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15,
-                          height: 1.4,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 36),
-                      ChunkyButton(
-                        label: 'GET STARTED',
-                        onPressed: () => context.push('/register'),
-                      ),
-                      const SizedBox(height: 14),
-                      ChunkyButton(
-                        label: 'I ALREADY HAVE AN ACCOUNT',
-                        secondary: true,
-                        onPressed: () => context.push('/login'),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const _PopIn(
+                            duration: Duration(milliseconds: 1000),
+                            curve: Interval(
+                              0.5,
+                              1.0,
+                              curve: Curves.easeOutBack,
+                            ),
+                            child: _SpeechBubble('Ready to code?'),
+                          ),
+                          const SizedBox(height: 4),
+                          const _PopIn(
+                            duration: Duration(milliseconds: 800),
+                            curve: Curves.elasticOut,
+                            child: MitoLogo(size: 150, animate: true),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'CodeQuest',
+                            style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              color: GameColors.title,
+                              shadows: _outline,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Solve puzzles, win XP and learn to code with Mito.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 1.4,
+                              fontWeight: FontWeight.w700,
+                              color: GameColors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 36),
+                          ChunkyButton(
+                            label: 'GET STARTED',
+                            faceColor: GameColors.yellow,
+                            edgeColor: GameColors.yellowEdge,
+                            labelColor: GameColors.ink,
+                            large: true,
+                            onPressed: () => context.push('/register'),
+                          ),
+                          const SizedBox(height: 14),
+                          ChunkyButton(
+                            label: 'I ALREADY HAVE AN ACCOUNT',
+                            faceColor: const Color(0xFF8E6BD9),
+                            edgeColor: const Color(0xFF5E3FB0),
+                            labelColor: Colors.white,
+                            onPressed: () => context.push('/login'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
-            ),
-            const Positioned(top: 12, right: 16, child: ModeToggleButton()),
-          ],
+              const Positioned(top: 12, right: 16, child: ModeToggleButton()),
+            ],
+          ),
         ),
       ),
     );
@@ -112,21 +137,22 @@ class _SpeechBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const border = BorderSide(color: GameColors.yellowEdge, width: 3);
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primary, width: 2.5),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.fromBorderSide(border),
           ),
-          child: Text(
-            text,
+          child: const Text(
+            'Ready to code?',
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: GameColors.ink,
             ),
           ),
         ),
@@ -137,12 +163,9 @@ class _SpeechBubble extends StatelessWidget {
             child: Container(
               width: 12,
               height: 12,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                border: const Border(
-                  right: BorderSide(color: AppColors.primary, width: 2.5),
-                  bottom: BorderSide(color: AppColors.primary, width: 2.5),
-                ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(right: border, bottom: border),
               ),
             ),
           ),

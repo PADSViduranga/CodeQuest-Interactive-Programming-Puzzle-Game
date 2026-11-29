@@ -3,9 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/failures.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/game_scene.dart';
 import '../../../../core/widgets/mito_logo.dart';
 import '../providers/auth_provider.dart';
+
+const _outline = [
+  Shadow(offset: Offset(-2, -2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(2, -2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(-2, 2), color: GameColors.titleOutline),
+  Shadow(offset: Offset(2, 3), color: GameColors.titleOutline),
+];
+
+const _purple = Color(0xFF8E6BD9);
+const _purpleEdge = Color(0xFF5E3FB0);
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -59,157 +70,224 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     padding: const EdgeInsets.only(bottom: 6),
     child: Text(
       text.toUpperCase(),
-      style: TextStyle(
+      style: const TextStyle(
         fontSize: 11,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: 1.2,
-        color: AppColors.textSecondary,
+        color: _purpleEdge,
       ),
+    ),
+  );
+
+  InputDecoration _field(String hint, {Widget? suffix}) => InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(color: Color(0xFF9AA7B5)),
+    suffixIcon: suffix,
+    filled: true,
+    fillColor: const Color(0xFFF3F7FB),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFFD5DEE8), width: 2),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFFD5DEE8), width: 2),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: _purple, width: 2.5),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
+    const inputStyle = TextStyle(
+      color: GameColors.ink,
+      fontWeight: FontWeight.w700,
+    );
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Form(
-                key: _formKey,
+      body: GameScene(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Center(child: MitoLogo(size: 88)),
-                    const SizedBox(height: 16),
-                    ShaderMask(
-                      shaderCallback: (r) =>
-                          AppColors.brandGradient.createShader(r),
-                      child: const Text(
-                        'CodeQuest',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -1,
-                          color: Colors.white,
-                        ),
+                    const Center(child: MitoLogo(size: 88, animate: true)),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'CodeQuest',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 38,
+                        fontWeight: FontWeight.w900,
+                        color: GameColors.title,
+                        shadows: _outline,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    const Text(
                       'Solve puzzles. Level up your code.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 28),
-                    _label('Email'),
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        hintText: 'you@example.com',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: GameColors.ink,
                       ),
-                      validator: (v) => (v == null || !v.contains('@'))
-                          ? 'Enter a valid email'
-                          : null,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Password'),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        hintText: 'Your password',
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: AppColors.primaryLight,
-                            size: 20,
-                          ),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: (v) => (v == null || v.isEmpty)
-                          ? 'Enter your password'
-                          : null,
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: _loading
-                            ? null
-                            : () => context.push('/reset-password'),
-                        child: const Text('Forgot password?'),
-                      ),
-                    ),
-                    if (_error != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.dangerTint,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.danger.withValues(alpha: 0.6),
-                          ),
-                        ),
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(
-                            color: AppColors.danger,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    FilledButton(
-                      onPressed: _loading ? null : _login,
-                      child: Text(_loading ? 'Please wait...' : 'Log in'),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(child: Divider()),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'or',
-                            style: TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        Expanded(child: Divider()),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _loading ? null : _guest,
-                      icon: const Icon(Icons.bolt, size: 18),
-                      label: const Text('Play as guest · 10 min'),
                     ),
                     const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x33000000),
+                            blurRadius: 12,
+                            offset: Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _label('Email'),
+                            TextFormField(
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              style: inputStyle,
+                              decoration: _field('you@example.com'),
+                              validator: (v) => (v == null || !v.contains('@'))
+                                  ? 'Enter a valid email'
+                                  : null,
+                            ),
+                            const SizedBox(height: 14),
+                            _label('Password'),
+                            TextFormField(
+                              controller: _password,
+                              obscureText: _obscure,
+                              style: inputStyle,
+                              decoration: _field(
+                                'Your password',
+                                suffix: IconButton(
+                                  icon: Icon(
+                                    _obscure
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    color: _purple,
+                                    size: 20,
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _obscure = !_obscure),
+                                ),
+                              ),
+                              validator: (v) => (v == null || v.isEmpty)
+                                  ? 'Enter your password'
+                                  : null,
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: _purpleEdge,
+                                ),
+                                onPressed: _loading
+                                    ? null
+                                    : () => context.push('/reset-password'),
+                                child: const Text('Forgot password?'),
+                              ),
+                            ),
+                            if (_error != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFE3E5),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: const Color(0xFFE5484D),
+                                    width: 2,
+                                  ),
+                                ),
+                                child: Text(
+                                  _error!,
+                                  style: const TextStyle(
+                                    color: Color(0xFFA82A30),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                            ChunkyButton(
+                              label: _loading ? 'Please wait...' : 'Log in',
+                              faceColor: GameColors.yellow,
+                              edgeColor: GameColors.yellowEdge,
+                              labelColor: GameColors.ink,
+                              onPressed: () {
+                                if (!_loading) _login();
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                            const Row(
+                              children: [
+                                Expanded(child: Divider()),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 12),
+                                  child: Text(
+                                    'or',
+                                    style: TextStyle(
+                                      color: Color(0xFF9AA7B5),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(child: Divider()),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            ChunkyButton(
+                              label: 'Play as guest · 10 min',
+                              faceColor: _purple,
+                              edgeColor: _purpleEdge,
+                              labelColor: Colors.white,
+                              onPressed: () {
+                                if (!_loading) _guest();
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        const Text(
                           'New here?',
-                          style: TextStyle(color: AppColors.textSecondary),
+                          style: TextStyle(
+                            color: GameColors.ink,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: _purpleEdge,
+                          ),
                           onPressed: _loading
                               ? null
                               : () => context.push('/register'),
                           child: const Text(
                             'Create account',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                            style: TextStyle(fontWeight: FontWeight.w900),
                           ),
                         ),
                       ],

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/failures.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/chunky_button.dart';
+import '../../../../core/widgets/game_scene.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/auth_style.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -58,176 +60,184 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
-  Widget _label(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.2,
-        color: AppColors.textSecondary,
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
+    final link = TextButton.styleFrom(foregroundColor: authPurpleEdge);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create account'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-          onPressed: () => context.pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Save your progress and join the ranks',
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 20),
-                    _label('Display name'),
-                    TextFormField(
-                      controller: _name,
-                      decoration: const InputDecoration(hintText: 'Your name'),
-                      validator: (v) => (v == null || v.trim().length < 2)
-                          ? 'Enter at least 2 characters'
-                          : null,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Email'),
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        hintText: 'you@example.com',
-                      ),
-                      validator: (v) => (v == null || !v.contains('@'))
-                          ? 'Enter a valid email'
-                          : null,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Password'),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        hintText: 'At least 8 characters',
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: AppColors.primaryLight,
-                            size: 20,
-                          ),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: (v) => (v == null || v.length < 8)
-                          ? 'At least 8 characters'
-                          : null,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Confirm password'),
-                    TextFormField(
-                      controller: _confirm,
-                      obscureText: _obscure,
-                      decoration: const InputDecoration(
-                        hintText: 'Repeat password',
-                      ),
-                      validator: (v) =>
-                          v != _password.text ? 'Passwords do not match' : null,
-                    ),
-                    const SizedBox(height: 12),
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      value: _agreed,
-                      activeColor: AppColors.primary,
-                      onChanged: (v) => setState(() => _agreed = v ?? false),
-                      title: Text(
-                        'I agree to the Terms and Privacy Policy',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Wrap(
+      body: GameScene(
+        child: SafeArea(
+          child: Column(
+            children: [
+              AuthTopBar(title: 'Create account', onBack: () => context.pop()),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 400),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TextButton(
-                            onPressed: () => context.push('/terms'),
-                            child: const Text('Read Terms'),
+                          const Text(
+                            'Save your progress and join the ranks',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: GameColors.ink,
+                            ),
                           ),
-                          TextButton(
-                            onPressed: () => context.push('/privacy'),
-                            child: const Text('Read Privacy Policy'),
+                          const SizedBox(height: 14),
+                          AuthCard(
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const AuthLabel('Display name'),
+                                  TextFormField(
+                                    controller: _name,
+                                    style: authInputStyle,
+                                    decoration: authField('Your name'),
+                                    validator: (v) =>
+                                        (v == null || v.trim().length < 2)
+                                        ? 'Enter at least 2 characters'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const AuthLabel('Email'),
+                                  TextFormField(
+                                    controller: _email,
+                                    keyboardType: TextInputType.emailAddress,
+                                    style: authInputStyle,
+                                    decoration: authField('you@example.com'),
+                                    validator: (v) =>
+                                        (v == null || !v.contains('@'))
+                                        ? 'Enter a valid email'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const AuthLabel('Password'),
+                                  TextFormField(
+                                    controller: _password,
+                                    obscureText: _obscure,
+                                    style: authInputStyle,
+                                    decoration: authField(
+                                      'At least 8 characters',
+                                      suffix: IconButton(
+                                        icon: Icon(
+                                          _obscure
+                                              ? Icons.visibility_outlined
+                                              : Icons.visibility_off_outlined,
+                                          color: authPurple,
+                                          size: 20,
+                                        ),
+                                        onPressed: () => setState(
+                                          () => _obscure = !_obscure,
+                                        ),
+                                      ),
+                                    ),
+                                    validator: (v) =>
+                                        (v == null || v.length < 8)
+                                        ? 'At least 8 characters'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const AuthLabel('Confirm password'),
+                                  TextFormField(
+                                    controller: _confirm,
+                                    obscureText: _obscure,
+                                    style: authInputStyle,
+                                    decoration: authField('Repeat password'),
+                                    validator: (v) => v != _password.text
+                                        ? 'Passwords do not match'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  CheckboxListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    value: _agreed,
+                                    activeColor: authPurple,
+                                    onChanged: (v) =>
+                                        setState(() => _agreed = v ?? false),
+                                    title: const Text(
+                                      'I agree to the Terms and Privacy Policy',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: GameColors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Wrap(
+                                      children: [
+                                        TextButton(
+                                          style: link,
+                                          onPressed: () =>
+                                              context.push('/terms'),
+                                          child: const Text('Read Terms'),
+                                        ),
+                                        TextButton(
+                                          style: link,
+                                          onPressed: () =>
+                                              context.push('/privacy'),
+                                          child: const Text(
+                                            'Read Privacy Policy',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (_error != null) ...[
+                                    AuthMessage(_error!),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  ChunkyButton(
+                                    label: _loading
+                                        ? 'Please wait...'
+                                        : 'Create account',
+                                    faceColor: GameColors.yellow,
+                                    edgeColor: GameColors.yellowEdge,
+                                    labelColor: GameColors.ink,
+                                    onPressed: () {
+                                      if (!_loading) _submit();
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'Already playing?',
+                                style: TextStyle(
+                                  color: GameColors.ink,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              TextButton(
+                                style: link,
+                                onPressed: () => context.pop(),
+                                child: const Text(
+                                  'Log in',
+                                  style: TextStyle(fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    if (_error != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.dangerTint,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.danger.withValues(alpha: 0.6),
-                          ),
-                        ),
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(
-                            color: AppColors.danger,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    const SizedBox(height: 4),
-                    FilledButton(
-                      onPressed: _loading ? null : _submit,
-                      child: Text(
-                        _loading ? 'Please wait...' : 'Create account',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Already playing?',
-                          style: TextStyle(color: AppColors.textSecondary),
-                        ),
-                        TextButton(
-                          onPressed: () => context.pop(),
-                          child: const Text(
-                            'Log in',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
