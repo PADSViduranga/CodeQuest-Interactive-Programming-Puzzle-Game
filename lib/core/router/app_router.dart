@@ -94,7 +94,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           location != AppRoutes.profile &&
           location != AppRoutes.leaderboard &&
           location != AppRoutes.progress &&
-          location != AppRoutes.daily) {
+          location != AppRoutes.daily &&
+          location != AppRoutes.admin) {
         return AppRoutes.chooseLanguage;
       }
       if (!needsSetup && onSetupPage) return AppRoutes.home;

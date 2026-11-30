@@ -25,6 +25,14 @@ Future<void> show(WidgetTester tester) async {
     routes: [
       GoRoute(path: '/start', builder: (_, _) => const StartScreen()),
       GoRoute(
+        path: '/get-ready',
+        builder: (_, _) => const Text('GET READY PAGE'),
+      ),
+      GoRoute(
+        path: '/opening/:kind',
+        builder: (_, state) => Text('OPENING ${state.pathParameters['kind']}'),
+      ),
+      GoRoute(
         path: '/choose-language',
         builder: (_, _) => const Text('LANGUAGE PAGE'),
       ),
@@ -64,19 +72,19 @@ void main() {
     expect(find.text('Progress'), findsOneWidget);
   });
 
-  testWidgets('Play goes to language selection', (tester) async {
+  testWidgets('Play opens the get ready splash', (tester) async {
     await show(tester);
 
     await tester.tap(find.text('PLAY'));
     await tester.pumpAndSettle();
 
-    expect(find.text('LANGUAGE PAGE'), findsOneWidget);
+    expect(find.text('GET READY PAGE'), findsOneWidget);
   });
 
   for (final c in const [
-    ('Profile', 'PROFILE PAGE'),
-    ('Rankings', 'RANKINGS PAGE'),
-    ('Progress', 'PROGRESS PAGE'),
+    ('Profile', 'OPENING profile'),
+    ('Rankings', 'OPENING rankings'),
+    ('Progress', 'OPENING progress'),
   ]) {
     testWidgets('${c.$1} opens its page', (tester) async {
       await show(tester);
