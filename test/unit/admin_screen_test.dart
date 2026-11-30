@@ -47,12 +47,12 @@ void main() {
   testWidgets('shows the totals, accuracy and counts', (tester) async {
     await show(tester, () async => _report);
 
-    expect(find.text('Admin dashboard'), findsOneWidget);
+    expect(find.textContaining('ADMIN HQ'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.text('4,200'), findsOneWidget);
     expect(find.text('350'), findsOneWidget);
     expect(find.text('Typing'), findsOneWidget);
-    expect(find.text('90% · 10 tries'), findsOneWidget);
+    expect(find.text('90% · 10 TRIES'), findsOneWidget);
     expect(find.text('First win'), findsOneWidget);
     expect(find.text('Puzzle 10'), findsOneWidget);
     expect(find.textContaining('No personal data'), findsOneWidget);
